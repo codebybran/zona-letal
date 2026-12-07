@@ -24,3 +24,24 @@ Paquete de overlays para OBS (fuente «Navegador») en estilo militar/táctico, 
 ## Editar textos
 
 Todos los textos están en [`config.js`](config.js). Edítalo en GitHub con el lápiz ✏, guarda con «Commit changes», espera 1 o 2 minutos y en OBS pulsa «Actualizar la caché de la página actual».
+
+## Gráficos del canal de YouTube
+
+En la carpeta `canal/` están las imágenes listas para subir:
+
+| Archivo | Tamaño | Para qué |
+|---|---|---|
+| `canal/foto-perfil.png` | 800 × 800 | Foto de perfil (se ve bien recortada en círculo) |
+| `canal/portada.png` | 2560 × 1440 | Banner del canal; nombre, lema y redes dentro de la zona segura de 1546 × 423 |
+| `canal/miniatura-base.png` | 1280 × 720 | Plantilla de miniatura para los directos |
+
+Los diseños están en `canal/fuentes/` (HTML) y toman nombre, lema y redes de `config.js`. Para volver a generar los PNG:
+
+```
+npm install --no-save playwright
+npx playwright install chromium
+node canal/generar.js
+```
+
+La miniatura se puede personalizar desde el enlace, por ejemplo
+`canal/fuentes/miniatura.html?l1=¡VAMOS POR LA&l2=VICTORIA!&juego=Free Fire&captura=mi-captura.jpg`.

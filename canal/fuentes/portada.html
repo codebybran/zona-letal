@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Zona Letal · Portada de YouTube (2560 x 1440)</title>
+<link rel="stylesheet" href="../../comun.css">
+<script src="../../config.js"></script>
+<script src="../../comun.js"></script>
+<style>
+  html, body { width: 2560px; height: 1440px; }
+  .lienzo {
+    position: relative; width: 2560px; height: 1440px; overflow: hidden;
+    background:
+      radial-gradient(ellipse 1300px 520px at 50% 50%, rgba(232,32,46,.22) 0%, transparent 70%),
+      linear-gradient(rgba(255,255,255,.028) 2px, transparent 2px) 0 0 / 80px 80px,
+      linear-gradient(90deg, rgba(255,255,255,.028) 2px, transparent 2px) 0 0 / 80px 80px,
+      var(--carbon);
+  }
+
+  /* ---------- Decoración (fuera de la zona segura; puede recortarse) ---------- */
+  .franja {
+    position: absolute; left: 0; right: 0; height: 26px;
+    background: repeating-linear-gradient(-45deg, var(--rojo) 0 30px, transparent 30px 60px);
+    opacity: .85;
+  }
+  .franja.arriba { top: 300px; }
+  .franja.abajo  { bottom: 300px; }
+  .linea { position: absolute; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--rojo) 30%, var(--rojo) 70%, transparent); }
+  .linea.arriba { top: 470px; }
+  .linea.abajo  { bottom: 470px; }
+  .mira-fondo { position: absolute; width: 1100px; height: 1100px; top: 170px; opacity: .06; }
+  .mira-fondo.izq { left: -620px; }
+  .mira-fondo.der { right: -620px; }
+
+  /* ---------- Zona segura: 1546 x 423 centrada ---------- */
+  .segura {
+    position: absolute; width: 1546px; height: 423px;
+    left: calc((2560px - 1546px) / 2); top: calc((1440px - 423px) / 2);
+    display: flex; align-items: center; justify-content: center; gap: 44px;
+  }
+  body.guia .segura { outline: 3px dashed #0f0; }   /* abrir con ?guia para ver la zona */
+
+  .logo { width: 250px; height: 250px; flex: none; filter: drop-shadow(0 0 30px rgba(232,32,46,.45)); }
+  .textos { display: flex; flex-direction: column; }
+  .nombre {
+    font-family: var(--titulos); font-weight: 700; font-size: 215px; line-height: .8;
+    letter-spacing: 12px; white-space: nowrap; padding-top: 30px;
+    text-shadow: 0 8px 40px rgba(0,0,0,.8);
+  }
+  .nombre span { color: var(--rojo); }
+  .lema {
+    font-family: var(--cuerpo); font-weight: 700; font-size: 54px; letter-spacing: 14px;
+    text-transform: uppercase; color: var(--gris); margin-top: 6px;
+    display: flex; align-items: center; gap: 22px;
+  }
+  .lema::before { content: ""; width: 70px; height: 6px; background: var(--rojo); }
+  .redes { display: flex; gap: 12px; margin-top: 26px; }
+  .red {
+    display: flex; align-items: center; height: 48px; background: var(--carbon-2);
+    border-left: 6px solid var(--rojo); white-space: nowrap;
+  }
+  .red b { font-family: var(--titulos); font-weight: 500; font-size: 26px; letter-spacing: 2px;
+    color: var(--rojo); padding: 4px 9px 0 12px; }
+  .red span { font-family: var(--cuerpo); font-weight: 700; font-size: 26px; padding-right: 13px; }
+</style>
+</head>
+<body>
+  <div class="lienzo">
+    <div class="zl-logo mira-fondo izq"></div>
+    <div class="zl-logo mira-fondo der"></div>
+    <div class="franja arriba"></div>
+    <div class="franja abajo"></div>
+    <div class="linea arriba"></div>
+    <div class="linea abajo"></div>
+
+    <div class="segura">
+      <div class="zl-logo logo"></div>
+      <div class="textos">
+        <div class="nombre" id="nombre"></div>
+        <div class="lema" data-texto="lema"></div>
+        <div class="redes" id="redes"></div>
+      </div>
+    </div>
+  </div>
+<script>
+  if (location.search.indexOf("guia") !== -1) document.body.classList.add("guia");
+  document.addEventListener("DOMContentLoaded", function () {
+    var C = window.ZL_CONFIG;
+    // "ZONA LETAL" → la última palabra en rojo
+    var p = C.nombreCanal.split(" ");
+    var ultima = p.pop();
+    document.getElementById("nombre").innerHTML =
+      (p.length ? p.join(" ") + " " : "") + "<span>" + ultima + "</span>";
+    var caja = document.getElementById("redes");
+    C.barra.redes.forEach(function (r) {
+      var d = document.createElement("div");
+      d.className = "red";
+      d.innerHTML = "<b></b><span></span>";
+      d.querySelector("b").textContent = r.red;
+      d.querySelector("span").textContent = r.usuario;
+      caja.appendChild(d);
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Zona Letal · Miniatura base (1280 x 720)</title>
+<link rel="stylesheet" href="../../comun.css">
+<script src="../../config.js"></script>
+<script src="../../comun.js"></script>
+<!--
+  Plantilla de miniatura. Se puede personalizar con el enlace:
+    miniatura.html?l1=¡VAMOS POR LA&l2=VICTORIA!&captura=mi-captura.jpg&juego=Free Fire
+  l1 = primera línea (blanca), l2 = segunda línea (roja),
+  captura = imagen del juego (ruta relativa a esta carpeta o dirección web),
+  juego = texto de la etiqueta pequeña.
+-->
+<style>
+  html, body { width: 1280px; height: 720px; }
+  .lienzo { position: relative; width: 1280px; height: 720px; overflow: hidden; background: var(--carbon); }
+
+  /* ---------- Espacio para la captura del juego (derecha) ---------- */
+  .captura {
+    position: absolute; top: 0; right: 0; width: 820px; height: 720px;
+    clip-path: polygon(170px 0, 100% 0, 100% 100%, 0 100%);
+    background:
+      repeating-linear-gradient(-45deg, rgba(255,255,255,.035) 0 22px, transparent 22px 44px),
+      radial-gradient(circle at 60% 50%, #2a2d32, #16171a 70%);
+    background-size: cover; background-position: center;
+  }
+  .captura .aviso {
+    position: absolute; left: 400px; top: 520px; font-family: var(--titulos);
+    font-size: 42px; letter-spacing: 6px; color: rgba(255,255,255,.22); text-align: center; line-height: 1;
+  }
+  .captura .aviso small { display: block; font-family: var(--cuerpo); font-size: 22px; letter-spacing: 2px; }
+  .captura.con-imagen .aviso { display: none; }
+  /* filo rojo en el borde diagonal */
+  .filo {
+    position: absolute; top: 0; left: 460px; width: 190px; height: 720px;
+    background: var(--rojo); clip-path: polygon(170px 0, 190px 0, 20px 100%, 0 100%);
+    filter: drop-shadow(0 0 12px rgba(232,32,46,.8));
+  }
+  /* sombra para que el título se lea encima de la captura */
+  .sombra {
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(17,18,20,.95) 0%, rgba(17,18,20,.6) 45%, transparent 70%);
+  }
+
+  /* ---------- Textos ---------- */
+  .vivo {
+    position: absolute; top: 36px; left: 40px; height: 54px; padding: 4px 22px 0 18px;
+    display: flex; align-items: center; gap: 12px; background: var(--rojo);
+    font-family: var(--titulos); font-weight: 600; font-size: 40px; letter-spacing: 4px;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+  }
+  .vivo .punto-vivo { background: #fff; box-shadow: 0 0 10px #fff; animation: none; }
+  .juego {
+    position: absolute; top: 44px; left: 238px; height: 40px; padding: 3px 16px 0;
+    display: flex; align-items: center; background: rgba(17,18,20,.85); border-left: 5px solid var(--rojo);
+    font-family: var(--cuerpo); font-weight: 700; font-size: 24px; letter-spacing: 2px; text-transform: uppercase;
+  }
+  .titulo {
+    position: absolute; left: 40px; top: 170px; width: 800px;
+    font-family: var(--titulos); font-weight: 700; line-height: .82; text-transform: uppercase;
+    text-shadow: 0 6px 0 #000, 0 10px 40px rgba(0,0,0,.9);
+  }
+  .titulo .l1 { font-size: 132px; letter-spacing: 2px; white-space: nowrap; }
+  .titulo .l2 { font-size: 200px; letter-spacing: 3px; color: var(--rojo); white-space: nowrap; }
+  .firma {
+    position: absolute; left: 40px; bottom: 34px; display: flex; align-items: center; gap: 14px;
+  }
+  .firma .zl-logo { width: 58px; height: 58px; }
+  .firma .nombre { font-family: var(--titulos); font-weight: 600; font-size: 44px; letter-spacing: 5px; line-height: 1; padding-top: 6px; }
+  .firma .lema { font-family: var(--cuerpo); font-weight: 600; font-size: 20px; color: var(--gris); letter-spacing: 3px; text-transform: uppercase; }
+</style>
+</head>
+<body>
+  <div class="lienzo">
+    <div class="captura" id="captura">
+      <div class="aviso">CAPTURA DEL JUEGO<small>pon aquí tu imagen</small></div>
+    </div>
+    <div class="sombra"></div>
+    <div class="filo"></div>
+
+    <div class="vivo"><span class="punto-vivo"></span>EN VIVO</div>
+    <div class="juego" id="juego"></div>
+
+    <div class="titulo">
+      <div class="l1" id="l1">¡VAMOS POR LA</div>
+      <div class="l2" id="l2">VICTORIA!</div>
+    </div>
+
+    <div class="firma">
+      <div class="zl-logo"></div>
+      <div>
+        <div class="nombre" data-texto="nombreCanal"></div>
+        <div class="lema" data-texto="lema"></div>
+      </div>
+    </div>
+  </div>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var q = new URLSearchParams(location.search);
+    var C = window.ZL_CONFIG;
+    if (q.get("l1") !== null) document.getElementById("l1").textContent = q.get("l1");
+    if (q.get("l2") !== null) document.getElementById("l2").textContent = q.get("l2");
+    document.getElementById("juego").textContent = q.get("juego") || C.barra.juegoPorDefecto;
+    if (q.get("captura")) {
+      var c = document.getElementById("captura");
+      c.style.backgroundImage = 'url("' + q.get("captura").replace(/"/g, "") + '")';
+      c.classList.add("con-imagen");
+    }
+  });
+</script>
+</body>
+</html>

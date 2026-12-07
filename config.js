@@ -83,7 +83,7 @@ window.ZL_CONFIG = {
     ],
     velocidad: 90,                    // píxeles por segundo del texto que pasa
     redes: [
-      { red: "YOUTUBE",   usuario: "@ZonaLetal" },
+      { red: "YOUTUBE",   usuario: "@ZonaLetalOps" },
       { red: "TIKTOK",    usuario: "@zonaletal" },
       { red: "INSTAGRAM", usuario: "@zonaletal" },
       { red: "DISCORD",   usuario: "discord.gg/zonaletal" }
