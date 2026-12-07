@@ -170,27 +170,30 @@
       </ul>
 
       <h2 id="juego">4. LA BARRA Y EL JUEGO QUE APARECE</h2>
-      <p>La barra muestra el juego que tu hermano está jugando. El juego se elige con un número al final del enlace, <b>sin tocar código</b>:</p>
+      <p>La barra muestra el juego que tu hermano está jugando. Se puede cambiar de dos formas, <b>sin tocar código</b>: con el <b>teclado</b> (lo más cómodo) o con un <b>número en el enlace</b>.</p>
       <table id="tabla-juegos">
-        <tr><th>NÚMERO</th><th>JUEGO QUE APARECE</th><th>ENLACE PARA OBS</th></tr>
+        <tr><th>TECLA / NÚMERO</th><th>JUEGO QUE APARECE</th><th>ENLACE PARA OBS</th></tr>
       </table>
 
       <h3>Agregar la barra en OBS</h3>
       <ol>
         <li>En <b>Fuentes</b> pulsa <b>+</b> → <b>Navegador</b>. Ponle de nombre «Barra».</li>
-        <li><b>Desmarca</b> la casilla <b>Archivo local</b>. (Con esa casilla marcada no se puede añadir el número al final.)</li>
-        <li>En el cuadro <b>URL</b>, borra lo que haya y pega el enlace del juego que va a jugar. Usa el botón <b>Copiar</b> de la tabla de arriba.</li>
+        <li><b>Desmarca</b> la casilla <b>Archivo local</b>.</li>
+        <li>En el cuadro <b>URL</b>, borra lo que haya y pega el enlace <b>sin número</b> (la última fila de la tabla, botón <b>Copiar</b>). Así podrás cambiar el juego con el teclado.</li>
         <li>Ancho <b>1920</b>, alto <b>72</b>. Pulsa <b>Aceptar</b> y arrastra la barra hasta abajo del todo.</li>
       </ol>
 
-      <h3>Cambiar de juego</h3>
+      <h3>Cambiar de juego con el teclado (recomendado)</h3>
       <ol>
-        <li>En OBS, <b>doble clic</b> en la fuente «Barra».</li>
-        <li>En el cuadro <b>URL</b>, cambia solo el <b>número del final</b>. Por ejemplo, de <code>?juego=1</code> a <code>?juego=3</code> para Free Fire.</li>
-        <li>Pulsa <b>Aceptar</b>. La barra cambia al momento.</li>
+        <li>En OBS, <b>clic derecho</b> en la fuente «Barra» → <b>Interactuar</b>. Se abre una ventanita con la barra.</li>
+        <li>Con esa ventanita seleccionada, pulsa el <b>número del juego</b>: <kbd>1</kbd> Call of Duty: Mobile, <kbd>2</kbd> Warzone Mobile, <kbd>3</kbd> Free Fire, <kbd>4</kbd> Fortnite… y <kbd>0</kbd> para volver a «<span data-texto="barra.juegoPorDefecto"></span>».</li>
+        <li>Cierra la ventanita. El juego elegido <b>queda guardado</b>: seguirá igual aunque cierres y vuelvas a abrir OBS.</li>
       </ol>
-      <div class="aviso"><b>Truco:</b> si cambia de juego a menudo, crea una fuente «Barra» para cada juego (cada una con su número) y deja visible solo la del juego de hoy, con el <b>ojito 👁</b> de la lista de Fuentes.</div>
-      <p>Si el enlace no lleva número (o lleva uno que no está en la lista), la barra dice <b>«<span data-texto="barra.juegoPorDefecto"></span>»</b>. Para añadir otro juego, abre <code>config.js</code> y escríbelo al final de la lista <code>juegos</code>: tendrá el siguiente número.</p>
+      <p>Las teclas siguen el orden de la lista <code>juegos</code> de <code>config.js</code>. Si pulsas un número que no está en la lista (por ejemplo <kbd>5</kbd> mientras haya solo 4 juegos), no pasa nada. Para añadir otro juego, escríbelo al final de esa lista: tendrá el siguiente número y su tecla.</p>
+
+      <h3>Fijar un juego con el enlace (opcional)</h3>
+      <p>Si el enlace lleva un número al final, como <code>?juego=3</code>, ese juego <b>manda</b>: cada vez que se abra la barra mostrará ese juego, aunque antes se haya elegido otro con el teclado. Para cambiarlo: doble clic en la fuente «Barra» y cambia el número del final en <b>URL</b>.</p>
+      <div class="aviso">Si las teclas cambian el juego pero al reabrir OBS vuelve a salir otro, es porque el enlace tiene <code>?juego=</code>. Usa el enlace sin número.</div>
 
       <h2 id="camara">5. MARCO DE LA CÁMARA</h2>
       <ol>
@@ -315,7 +318,7 @@
 
     var tablaJuegos = document.getElementById("tabla-juegos");
     var opciones = juegos.map(function (j, i) { return { num: String(i + 1), nombre: j, enlace: base + "?juego=" + (i + 1) }; });
-    opciones.push({ num: "(sin número)", nombre: cfgBarra.juegoPorDefecto, enlace: base });
+    opciones.push({ num: "0 · enlace sin número", nombre: cfgBarra.juegoPorDefecto + " (o el último elegido con el teclado)", enlace: base });
     opciones.forEach(function (op) {
       var tr = document.createElement("tr");
       tr.innerHTML = '<td></td><td></td><td class="celda-enlace"><code></code><button class="copiar" type="button">COPIAR</button></td>';

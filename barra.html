@@ -28,6 +28,8 @@
   }
   .juego .etq { font-size: 18px; font-weight: 700; letter-spacing: 3px; opacity: .85; }
   .juego .nombre { font-family: var(--titulos); font-size: 38px; letter-spacing: 3px; line-height: 1; padding-top: 5px; white-space: nowrap; }
+  .juego .nombre.cambio { animation: cambioJuego .45s ease-out; }
+  @keyframes cambioJuego { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
   /* Mensajes que pasan */
   .ticker { flex: 1; overflow: hidden; position: relative; display: flex; align-items: center; }
@@ -78,12 +80,40 @@
   document.addEventListener("DOMContentLoaded", function () {
     var cfg = ZL.config.barra;
 
-    // --- Juego actual: se elige con ?juego=NÚMERO al final del enlace ---
-    // Ejemplo: barra.html?juego=2 muestra el segundo juego de la lista de config.js
-    var numero = parseInt(new URLSearchParams(location.search).get("juego"), 10);
+    // --- Juego actual ---
+    // Se elige de tres formas (de más a menos importante):
+    //   1) El enlace: barra.html?juego=2 → segundo juego de la lista de config.js
+    //   2) Lo último elegido con las teclas (queda guardado aunque se cierre OBS)
+    //   3) Si no hay nada, el texto por defecto ("Shooters en vivo")
+    // Teclas (en OBS: clic derecho en la fuente > Interactuar):
+    //   1 a 9 → juego con ese número · 0 → texto por defecto
+    var GUARDADO_JUEGO = "zonaLetalJuego";
     var lista = cfg.juegos || [];
-    var juego = (numero >= 1 && numero <= lista.length) ? lista[numero - 1] : cfg.juegoPorDefecto;
-    document.getElementById("juego").textContent = juego || "";
+    var elJuego = document.getElementById("juego");
+
+    function esValido(n) { return n >= 1 && n <= lista.length; }
+
+    function mostrarJuego(n, animar) {
+      elJuego.textContent = (esValido(n) ? lista[n - 1] : cfg.juegoPorDefecto) || "";
+      if (animar) {
+        elJuego.classList.remove("cambio"); void elJuego.offsetWidth; elJuego.classList.add("cambio");
+      }
+    }
+
+    function leerGuardado() {
+      try { return parseInt(localStorage.getItem(GUARDADO_JUEGO), 10); } catch (e) { return NaN; }
+    }
+
+    var deEnlace = parseInt(new URLSearchParams(location.search).get("juego"), 10);
+    mostrarJuego(esValido(deEnlace) ? deEnlace : leerGuardado(), false);
+
+    document.addEventListener("keydown", function (e) {
+      if (!/^[0-9]$/.test(e.key)) return;
+      var n = parseInt(e.key, 10);
+      if (n !== 0 && !esValido(n)) return;          // ese número no está en la lista
+      try { localStorage.setItem(GUARDADO_JUEGO, String(n)); } catch (err) {}
+      mostrarJuego(n, true);
+    });
 
     // --- Mensajes que pasan ---
     // Se ponen los mensajes dos veces seguidos para que el movimiento no tenga cortes.

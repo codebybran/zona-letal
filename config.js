@@ -60,9 +60,11 @@ window.ZL_CONFIG = {
 
   /* ---------- BARRA INFERIOR ---------- */
   barra: {
-    /* Lista de juegos. Se elige en el enlace de la barra en OBS:
-       barra.html?juego=1  → el primero de la lista
-       barra.html?juego=2  → el segundo, y así sucesivamente.
+    /* Lista de juegos. Se elige de dos formas:
+       - Con el teclado: en OBS, clic derecho en la barra > Interactuar,
+         y pulsa 1, 2, 3... (0 vuelve al texto por defecto). Queda guardado.
+       - Con el enlace: barra.html?juego=2 → el segundo de la lista.
+         Si el enlace trae número, ese manda sobre lo elegido con el teclado.
        Puedes agregar más juegos al final de la lista (entre comillas y con coma). */
     juegos: [
       "Call of Duty: Mobile",           // juego=1
@@ -70,7 +72,7 @@ window.ZL_CONFIG = {
       "Free Fire",                      // juego=3
       "Fortnite"                        // juego=4
     ],
-    /* Lo que se muestra si no se elige ningún juego (o el número no existe) */
+    /* Lo que se muestra si no se elige ningún juego (o con la tecla 0) */
     juegoPorDefecto: "Shooters en vivo",
     mensajes: [
       "Bienvenidos a ZONA LETAL",
