@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Zona Letal · Gracias por ver</title>
+<link rel="stylesheet" href="comun.css">
+<script src="config.js"></script>
+<script src="comun.js"></script>
+<style>
+  .pantalla .titulo { font-size: 170px; }
+  .horario {
+    margin-top: 40px; padding: 18px 50px 26px; background: rgba(17,18,20,.85);
+    border: 2px solid var(--carbon-3);
+  }
+  .horario h2 {
+    font-family: var(--titulos); font-weight: 500; font-size: 40px; letter-spacing: 12px;
+    color: var(--rojo); margin-bottom: 12px;
+  }
+  .dias { display: flex; gap: 22px; justify-content: center; }
+  .dia {
+    width: 230px; padding: 12px 0 8px; background: var(--carbon-2);
+    border-top: 4px solid var(--rojo);
+  }
+  .dia .nombre { font-family: var(--titulos); font-size: 46px; letter-spacing: 4px; line-height: 1; }
+  .dia .hora { font-size: 30px; font-weight: 700; color: var(--gris); }
+  .mensaje { margin-top: 26px; font-size: 32px; font-weight: 700; text-shadow: 0 2px 10px rgba(0,0,0,.9); }
+</style>
+</head>
+<body class="usa-fondo">
+  <div class="pantalla">
+    <div class="barra-sup rayas"></div>
+    <div class="escaneo"></div>
+
+    <div class="zl-logo logo-grande entrar"></div>
+    <div class="canal entrar" data-texto="nombreCanal"></div>
+    <div class="titulo entrar" id="titulo"></div>
+    <div class="subtitulo entrar" data-texto="final.subtitulo"></div>
+
+    <div class="horario esquinas entrar"><span class="esq-b"></span>
+      <h2 data-texto="final.tituloHorario"></h2>
+      <div class="dias" id="dias"></div>
+    </div>
+    <div class="mensaje entrar" data-texto="final.mensajeFinal"></div>
+
+    <div class="franja">
+      <span><span class="punto-vivo"></span>&nbsp; FIN DE LA TRANSMISIÓN</span>
+      <span class="rojo" data-texto="lema"></span>
+    </div>
+  </div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var cfg = ZL.config.final;
+    var palabras = cfg.titulo.split(" ");
+    var ultima = palabras.pop();
+    document.getElementById("titulo").innerHTML = palabras.join(" ") + " <span>" + ultima + "</span>";
+
+    var cont = document.getElementById("dias");
+    cfg.horario.forEach(function (h) {
+      var d = document.createElement("div");
+      d.className = "dia";
+      d.innerHTML = '<div class="nombre"></div><div class="hora"></div>';
+      d.querySelector(".nombre").textContent = h.dia;
+      d.querySelector(".hora").textContent = h.hora;
+      cont.appendChild(d);
+    });
+  });
+</script>
+</body>
+</html>

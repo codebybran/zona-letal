@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Zona Letal · Barra inferior</title>
+<link rel="stylesheet" href="comun.css">
+<script src="config.js"></script>
+<script src="comun.js"></script>
+<style>
+  .barra {
+    width: 1920px; height: 72px; display: flex; align-items: stretch;
+    background: rgba(17,18,20,.94); border-top: 3px solid var(--rojo);
+  }
+
+  /* Marca */
+  .marca {
+    display: flex; align-items: center; gap: 12px; padding: 0 26px 0 18px;
+    background: var(--carbon);
+  }
+  .marca .zl-logo { width: 46px; height: 46px; }
+  .marca .nombre { font-family: var(--titulos); font-size: 42px; letter-spacing: 5px; line-height: 1; padding-top: 6px; }
+
+  /* Juego actual */
+  .juego {
+    display: flex; align-items: center; gap: 14px; padding: 0 34px 0 40px;
+    background: var(--rojo); clip-path: polygon(22px 0, 100% 0, calc(100% - 22px) 100%, 0 100%);
+    margin-left: -10px;
+  }
+  .juego .etq { font-size: 18px; font-weight: 700; letter-spacing: 3px; opacity: .85; }
+  .juego .nombre { font-family: var(--titulos); font-size: 38px; letter-spacing: 3px; line-height: 1; padding-top: 5px; white-space: nowrap; }
+
+  /* Mensajes que pasan */
+  .ticker { flex: 1; overflow: hidden; position: relative; display: flex; align-items: center; }
+  .ticker::before, .ticker::after {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 60px; z-index: 1;
+  }
+  .ticker::before { left: 0;  background: linear-gradient(90deg, rgba(17,18,20,1), transparent); }
+  .ticker::after  { right: 0; background: linear-gradient(-90deg, rgba(17,18,20,1), transparent); }
+  .cinta { display: flex; white-space: nowrap; will-change: transform; }
+  .cinta span { font-size: 28px; font-weight: 600; padding-right: 30px; }
+  .cinta span.sep { color: var(--rojo); font-size: 18px; padding-right: 30px; }
+  @keyframes pasar { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* Redes */
+  .redes {
+    width: 420px; display: flex; align-items: center; padding: 0 24px; gap: 14px;
+    background: var(--carbon); border-left: 3px solid var(--rojo);
+  }
+  .redes .red {
+    font-family: var(--titulos); font-size: 30px; letter-spacing: 3px; color: var(--rojo);
+    line-height: 1; padding-top: 4px; min-width: 120px;
+  }
+  .redes .usuario { font-size: 27px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .redes .caja { display: flex; align-items: center; gap: 14px; transition: opacity .4s, transform .4s; }
+  .redes .caja.oculta { opacity: 0; transform: translateY(12px); }
+</style>
+</head>
+<body>
+  <div class="barra">
+    <div class="marca">
+      <div class="zl-logo"></div>
+      <div class="nombre" data-texto="nombreCanal"></div>
+    </div>
+    <div class="juego">
+      <span class="etq">JUGANDO</span>
+      <span class="nombre" id="juego"></span>
+    </div>
+    <div class="ticker"><div class="cinta" id="cinta"></div></div>
+    <div class="redes">
+      <div class="caja" id="caja">
+        <span class="red" id="red"></span>
+        <span class="usuario" id="usuario"></span>
+      </div>
+    </div>
+  </div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var cfg = ZL.config.barra;
+
+    // --- Juego actual: se elige con ?juego=NÚMERO al final del enlace ---
+    // Ejemplo: barra.html?juego=2 muestra el segundo juego de la lista de config.js
+    var numero = parseInt(new URLSearchParams(location.search).get("juego"), 10);
+    var lista = cfg.juegos || [];
+    var juego = (numero >= 1 && numero <= lista.length) ? lista[numero - 1] : cfg.juegoPorDefecto;
+    document.getElementById("juego").textContent = juego || "";
+
+    // --- Mensajes que pasan ---
+    // Se ponen los mensajes dos veces seguidos para que el movimiento no tenga cortes.
+    var cinta = document.getElementById("cinta");
+    function llenar() {
+      cfg.mensajes.forEach(function (m) {
+        var s = document.createElement("span"); s.textContent = m; cinta.appendChild(s);
+        var sep = document.createElement("span"); sep.className = "sep"; sep.textContent = "◆"; cinta.appendChild(sep);
+      });
+    }
+    llenar(); llenar();
+    // Espera a que carguen las fuentes para medir bien el ancho
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+      var mitad = cinta.scrollWidth / 2;
+      cinta.style.animation = "pasar " + (mitad / cfg.velocidad) + "s linear infinite";
+    });
+
+    // --- Redes sociales que van cambiando ---
+    var i = 0;
+    var caja = document.getElementById("caja");
+    function mostrarRed() {
+      var r = cfg.redes[i % cfg.redes.length];
+      document.getElementById("red").textContent = r.red;
+      document.getElementById("usuario").textContent = r.usuario;
+      caja.classList.remove("oculta");
+    }
+    mostrarRed();
+    if (cfg.redes.length > 1) {
+      setInterval(function () {
+        caja.classList.add("oculta");
+        setTimeout(function () { i++; mostrarRed(); }, 400);
+      }, cfg.segundosPorRed * 1000);
+    }
+  });
+</script>
+</body>
+</html>

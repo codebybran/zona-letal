@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zona Letal · Vista previa y guía</title>
+<link rel="stylesheet" href="comun.css">
+<script src="config.js"></script>
+<script src="comun.js"></script>
+<style>
+  html, body { overflow: auto; background: #0b0c0d; }
+  body { font-size: 18px; line-height: 1.55; }
+  a { color: var(--rojo); }
+
+  header {
+    display: flex; align-items: center; gap: 22px; padding: 28px 5vw;
+    border-bottom: 3px solid var(--rojo); background: var(--carbon);
+  }
+  header .zl-logo { width: 74px; height: 74px; }
+  header h1 { font-family: var(--titulos); font-size: 64px; letter-spacing: 8px; line-height: .9; padding-top: 8px; }
+  header p { color: var(--gris); font-weight: 600; letter-spacing: 2px; }
+
+  nav { padding: 14px 5vw; background: var(--carbon-2); display: flex; gap: 26px; flex-wrap: wrap; }
+  nav a { font-family: var(--titulos); font-size: 26px; letter-spacing: 3px; text-decoration: none; color: var(--texto); }
+  nav a:hover { color: var(--rojo); }
+
+  main { padding: 30px 5vw 80px; max-width: 1500px; }
+  h2 {
+    font-family: var(--titulos); font-weight: 500; font-size: 48px; letter-spacing: 5px;
+    margin: 40px 0 16px; border-left: 6px solid var(--rojo); padding-left: 14px; line-height: 1.1;
+  }
+  h3 { font-family: var(--titulos); font-weight: 500; font-size: 32px; letter-spacing: 3px; color: var(--rojo); margin: 26px 0 6px; }
+
+  /* Vista previa */
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); gap: 24px; }
+  .tarjeta { background: var(--carbon-2); border: 1px solid var(--carbon-3); }
+  .tarjeta .cab {
+    display: flex; justify-content: space-between; align-items: baseline; padding: 10px 14px;
+    font-family: var(--titulos); font-size: 26px; letter-spacing: 2px;
+  }
+  .tarjeta .cab small { font-family: var(--cuerpo); font-size: 15px; color: var(--gris); letter-spacing: 0; }
+  .tarjeta .cab a { font-family: var(--cuerpo); font-size: 15px; }
+  .escenario {
+    position: relative; overflow: hidden; width: 100%;
+    /* fondo falso de partida para notar la transparencia */
+    background:
+      linear-gradient(180deg, rgba(0,0,0,.1), rgba(0,0,0,.55)),
+      radial-gradient(circle at 70% 30%, #5b6a52 0%, transparent 45%),
+      radial-gradient(circle at 20% 80%, #4a3b2c 0%, transparent 50%),
+      linear-gradient(135deg, #2e3a33, #1c2420 60%, #3a3226);
+  }
+  .escenario iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .escenario.interactivo iframe { pointer-events: auto; }
+
+  /* Guía */
+  .guia ol, .guia ul { padding-left: 26px; }
+  .guia li { margin: 6px 0; }
+  .guia code, kbd {
+    font-family: Consolas, monospace; font-size: 16px; background: var(--carbon-3);
+    padding: 1px 7px; border-radius: 3px; color: #fff;
+  }
+  kbd { border-bottom: 2px solid #000; }
+  table { border-collapse: collapse; width: 100%; max-width: 1200px; margin: 10px 0; }
+  th, td { border: 1px solid var(--carbon-3); padding: 8px 12px; text-align: left; }
+  th { background: var(--carbon-2); font-family: var(--titulos); font-size: 22px; letter-spacing: 2px; font-weight: 500; }
+  .celda-enlace { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+  .celda-enlace code { word-break: break-all; }
+  .copiar, .selector-juego {
+    font-family: var(--titulos); font-size: 20px; letter-spacing: 2px; padding: 4px 12px 1px;
+    background: var(--rojo); color: #fff; border: 0; cursor: pointer; white-space: nowrap;
+  }
+  .copiar:hover { filter: brightness(1.15); }
+  .selector-juego {
+    margin-left: 16px; background: var(--carbon-3); font-family: var(--cuerpo);
+    font-size: 15px; letter-spacing: 0; padding: 4px 8px; vertical-align: middle;
+  }
+  .aviso { background: rgba(232,32,46,.08); border-left: 4px solid var(--rojo); padding: 12px 16px; margin: 14px 0; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="zl-logo"></div>
+    <div>
+      <h1 data-texto="nombreCanal"></h1>
+      <p>PAQUETE DE OVERLAYS PARA OBS · <span data-texto="lema"></span></p>
+    </div>
+  </header>
+  <nav>
+    <a href="#vista">VISTA PREVIA</a>
+    <a href="#textos">EDITAR TEXTOS</a>
+    <a href="#tablet">TABLET Y CAPTURADORA</a>
+    <a href="#obs">INSTALAR EN OBS</a>
+    <a href="#juego">ELEGIR JUEGO</a>
+    <a href="#camara">CÁMARA</a>
+    <a href="#contador">CONTADOR</a>
+    <a href="#problemas">PROBLEMAS</a>
+  </nav>
+
+  <main>
+    <h2 id="vista">VISTA PREVIA</h2>
+    <p>Así se ven los overlays. Las pantallas de empezar, pausa y final traen su propio fondo oscuro, porque se muestran solas. En la cámara, la barra y el contador el fondo verdoso es de mentira: en OBS se verá la partida de la tablet detrás. En el contador puedes hacer clic para probarlo.</p>
+    <div class="rejilla" id="rejilla"></div>
+
+    <section class="guia">
+      <h2 id="textos">1. CAMBIAR LOS TEXTOS</h2>
+      <p>Todos los textos (nombre, lema, horario, mensajes, redes, lista de juegos...) están en un solo archivo: <code>config.js</code>. El paquete está publicado en internet con GitHub Pages, así que se edita desde la web, sin descargar nada:</p>
+      <ol>
+        <li>Entra en <a href="https://github.com/codebybran/zona-letal/blob/main/config.js" target="_blank">github.com/codebybran/zona-letal/blob/main/config.js</a> con la sesión de GitHub iniciada.</li>
+        <li>Pulsa el <b>lápiz ✏</b> (arriba a la derecha del archivo) para editarlo.</li>
+        <li>Cambia solo lo que está <b>entre comillas</b>. Ejemplo: <code>lema: "Cada bala cuenta",</code></li>
+        <li>No borres las comas <code>,</code> ni las comillas <code>"</code>. Si algo deja de verse, casi siempre es una coma o comilla borrada.</li>
+        <li>Pulsa el botón verde <b>«Commit changes...»</b> y otra vez <b>«Commit changes»</b> para guardar.</li>
+        <li>Espera <b>1 o 2 minutos</b> a que GitHub publique el cambio.</li>
+        <li>En OBS: doble clic en la fuente → botón <b>«Actualizar la caché de la página actual»</b>.</li>
+      </ol>
+      <div class="aviso">Si alguien edita los archivos en el PC en vez de en GitHub, los cambios <b>no</b> llegan a los enlaces web hasta que se vuelvan a subir.</div>
+
+      <h2 id="tablet">2. LA TABLET EN OBS (CAPTURADORA HDMI)</h2>
+      <p>Los juegos (Call of Duty: Mobile, Free Fire, Fortnite...) corren en la tablet, no en el PC. La imagen llega al PC por la capturadora HDMI conectada por USB. Por eso en OBS <b>no</b> se usa «Captura de juego» (esa solo sirve para juegos instalados en el PC): se usa <b>«Dispositivo de captura de video»</b>.</p>
+
+      <h3>Conectar</h3>
+      <ol>
+        <li>Conecta la tablet a la entrada <b>HDMI IN</b> de la capturadora (muchas tablets necesitan un adaptador USB-C o Lightning a HDMI).</li>
+        <li>Conecta la capturadora a un puerto <b>USB</b> del PC, mejor uno azul (USB 3.0) si lo tienes.</li>
+        <li>Desbloquea la tablet: tiene que verse su pantalla en la capturadora.</li>
+      </ol>
+
+      <h3>Agregar la imagen en OBS</h3>
+      <ol>
+        <li>En la escena «Juego», en <b>Fuentes</b> pulsa <b>+</b> → <b>Dispositivo de captura de video</b>. Ponle de nombre «Tablet».</li>
+        <li>En <b>Dispositivo</b> elige la capturadora. Suele llamarse <b>«HDMI Video Capture»</b> o «USB Video».</li>
+        <li>En <b>Resolución/Tipo de FPS</b> elige <b>Personalizado</b> y pon <b>1920x1080</b>. Si la imagen se ve rara o negra, prueba <b>1280x720</b>.</li>
+        <li>Pulsa <b>Aceptar</b>. Si la imagen no llena la pantalla: clic derecho en la fuente → <b>Transformar</b> → <b>Ajustar a la pantalla</b>.</li>
+        <li>Pon la fuente «Tablet» <b>abajo del todo</b> en la lista de Fuentes, para que la cámara, la barra y el contador queden por encima.</li>
+      </ol>
+
+      <h3>Activar el sonido del juego</h3>
+      <p>La capturadora también trae el audio de la tablet, pero hay que activarlo:</p>
+      <ol>
+        <li>Doble clic en la fuente «Tablet» para abrir sus propiedades.</li>
+        <li>Baja hasta abajo y marca <b>«Usar dispositivo de audio personalizado»</b>. En <b>Dispositivo de audio</b> elige el de la capturadora (suele tener un nombre parecido, como «Digital Audio Interface (HDMI Video Capture)»). Acepta.</li>
+        <li>En el cuadro <b>Mezclador de audio</b> aparecerá «Tablet». Pulsa el <b>engranaje ⚙</b> (o los tres puntitos) → <b>Propiedades avanzadas de audio</b>.</li>
+        <li>En la fila de «Tablet», en la columna <b>Monitorización de audio</b>, elige <b>«Monitorear y emitir»</b>. Así el sonido sale en el directo <b>y además</b> tu hermano lo escucha en sus audífonos.</li>
+        <li>Para elegir dónde lo escucha: <b>Archivo → Configuración → Audio → Avanzado → Dispositivo de monitorización</b> y elige sus audífonos.</li>
+      </ol>
+      <div class="aviso">Si en el directo el juego se oye <b>doble o con eco</b>, es porque OBS también está grabando el «Audio del escritorio». Silencia «Audio del escritorio» en el mezclador (clic en el altavoz) o elige como dispositivo de monitorización unos audífonos distintos a los del escritorio.</div>
+
+      <h2 id="obs">3. INSTALAR LOS OVERLAYS EN OBS</h2>
+      <p>Cada pantalla tiene su <b>enlace web</b>. No hace falta descargar nada: se pega el enlace en OBS. Se hace igual con todas. Ejemplo con el contador:</p>
+      <ol>
+        <li>En OBS, abajo en el cuadro <b>Escenas</b>, crea o elige una escena (por ejemplo «Juego»).</li>
+        <li>En el cuadro <b>Fuentes</b>, pulsa el <b>+</b> y elige <b>Navegador</b>. Ponle un nombre, por ejemplo «Contador», y acepta.</li>
+        <li>Deja <b>sin marcar</b> la casilla <b>Archivo local</b>.</li>
+        <li>En el cuadro <b>URL</b>, borra lo que haya y pega el enlace de la tabla de abajo (usa el botón <b>Copiar</b>).</li>
+        <li>Escribe el <b>Ancho</b> y el <b>Alto</b> de la tabla (para el contador: 460 y 150).</li>
+        <li>Deja el «CSS personalizado» como viene. Pulsa <b>Aceptar</b>.</li>
+        <li>Arrastra la fuente en la vista previa de OBS hasta su lugar (por ejemplo, arriba a la derecha).</li>
+      </ol>
+
+      <table id="tabla-pantallas">
+        <tr><th>PANTALLA</th><th>ANCHO × ALTO</th><th>DÓNDE USARLA</th><th>ENLACE PARA OBS</th></tr>
+      </table>
+      <p>Para la barra inferior hay un enlace distinto para cada juego: míralo en la sección 4.</p>
+
+      <h3>Consejos para las pantallas grandes</h3>
+      <ul>
+        <li>En <code>empezando.html</code>, marca en sus propiedades <b>«Actualizar el navegador cuando la escena se active»</b>. Así la cuenta regresiva de 5 minutos empieza de nuevo cada vez que cambias a esa escena.</li>
+        <li>Ya traen un fondo oscuro propio, así que funcionan solas, sin nada detrás. Si algún día quieres poner un video o imagen de fondo, en <code>config.js</code> cambia <code>fondoOscuro: true</code> por <code>fondoOscuro: false</code> y quedarán transparentes.</li>
+        <li>En OBS, lo que está <b>más arriba</b> en la lista de Fuentes se ve <b>por delante</b>.</li>
+      </ul>
+
+      <h2 id="juego">4. LA BARRA Y EL JUEGO QUE APARECE</h2>
+      <p>La barra muestra el juego que tu hermano está jugando. El juego se elige con un número al final del enlace, <b>sin tocar código</b>:</p>
+      <table id="tabla-juegos">
+        <tr><th>NÚMERO</th><th>JUEGO QUE APARECE</th><th>ENLACE PARA OBS</th></tr>
+      </table>
+
+      <h3>Agregar la barra en OBS</h3>
+      <ol>
+        <li>En <b>Fuentes</b> pulsa <b>+</b> → <b>Navegador</b>. Ponle de nombre «Barra».</li>
+        <li><b>Desmarca</b> la casilla <b>Archivo local</b>. (Con esa casilla marcada no se puede añadir el número al final.)</li>
+        <li>En el cuadro <b>URL</b>, borra lo que haya y pega el enlace del juego que va a jugar. Usa el botón <b>Copiar</b> de la tabla de arriba.</li>
+        <li>Ancho <b>1920</b>, alto <b>72</b>. Pulsa <b>Aceptar</b> y arrastra la barra hasta abajo del todo.</li>
+      </ol>
+
+      <h3>Cambiar de juego</h3>
+      <ol>
+        <li>En OBS, <b>doble clic</b> en la fuente «Barra».</li>
+        <li>En el cuadro <b>URL</b>, cambia solo el <b>número del final</b>. Por ejemplo, de <code>?juego=1</code> a <code>?juego=3</code> para Free Fire.</li>
+        <li>Pulsa <b>Aceptar</b>. La barra cambia al momento.</li>
+      </ol>
+      <div class="aviso"><b>Truco:</b> si cambia de juego a menudo, crea una fuente «Barra» para cada juego (cada una con su número) y deja visible solo la del juego de hoy, con el <b>ojito 👁</b> de la lista de Fuentes.</div>
+      <p>Si el enlace no lleva número (o lleva uno que no está en la lista), la barra dice <b>«<span data-texto="barra.juegoPorDefecto"></span>»</b>. Para añadir otro juego, abre <code>config.js</code> y escríbelo al final de la lista <code>juegos</code>: tendrá el siguiente número.</p>
+
+      <h2 id="camara">5. MARCO DE LA CÁMARA</h2>
+      <ol>
+        <li>Agrega <code>camara.html</code> (640 × 420) como fuente Navegador.</li>
+        <li>Agrega tu webcam: <b>+</b> → <b>Dispositivo de captura de video</b>. Ojo: en <b>Dispositivo</b> elige la <b>webcam</b>, no la capturadora de la tablet.</li>
+        <li>En la lista de Fuentes, pon la webcam <b>debajo</b> del marco.</li>
+        <li>Ajusta la webcam para que ocupe el hueco de arriba del marco: <b>640 × 360</b>. Truco: clic derecho en la webcam → <b>Transformar</b> → <b>Editar transformación</b> y escribe el tamaño y la misma posición que el marco.</li>
+        <li>Selecciona las dos fuentes (con <kbd>Ctrl</kbd>), clic derecho → <b>Agrupar</b>. Ahora se mueven juntas.</li>
+      </ol>
+
+      <h2 id="contador">6. USAR EL CONTADOR</h2>
+      <p>OBS no deja que las páginas escuchen el teclado todo el tiempo. Por eso el contador se maneja así:</p>
+      <ol>
+        <li>Clic derecho en la fuente del contador → <b>Interactuar</b>. Se abre una ventanita.</li>
+        <li>Con esa ventanita seleccionada, pulsa las teclas o haz clic sobre los números.</li>
+      </ol>
+      <table id="teclas">
+        <tr><th>ACCIÓN</th><th>TECLA</th></tr>
+      </table>
+      <p>También con el ratón: <b>clic</b> sobre un número suma 1 y <b>clic derecho</b> resta 1. Los números se guardan solos, aunque cierres OBS. Para empezar de cero, pulsa la tecla de reiniciar. Las teclas se pueden cambiar en <code>config.js</code>.</p>
+      <div class="aviso">El contador de OBS y el de esta vista previa son independientes: cada programa guarda sus propios números.</div>
+
+      <h2 id="problemas">7. SI ALGO FALLA</h2>
+      <ul>
+        <li><b>La imagen de la tablet sale negra:</b> desbloquea la tablet, revisa los cables y cierra otros programas que puedan estar usando la capturadora (Cámara de Windows, Discord, etc.). Luego, en las propiedades de la fuente, pulsa <b>Desactivar</b> y otra vez <b>Activar</b>.</li>
+        <li><b>No se oye el juego:</b> revisa que esté marcado «Usar dispositivo de audio personalizado» y que en Propiedades avanzadas de audio diga «Monitorear y emitir». Sube también el volumen de la tablet.</li>
+        <li><b>Las letras se ven con otra fuente:</b> las fuentes Teko y Rajdhani se descargan de Google. Hace falta internet al abrir OBS.</li>
+        <li><b>No se ve nada:</b> revisa el ancho y alto, que el enlace esté bien pegado (sin espacios) y que la casilla «Archivo local» esté desmarcada. Hace falta internet.</li>
+        <li><b>Cambié un texto en GitHub y no aparece:</b> espera 1 o 2 minutos y pulsa «Actualizar la caché de la página actual» en las propiedades de la fuente.</li>
+        <li><b>Desapareció todo tras editar:</b> seguramente falta una coma o una comilla en <code>config.js</code>. Compara con cómo estaba.</li>
+        <li><b>Se ve borroso:</b> no estires la fuente en OBS; usa exactamente el ancho y alto de la tabla.</li>
+      </ul>
+    </section>
+  </main>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var overlays = [
+      { archivo: "empezando.html", nombre: "EMPEZANDO PRONTO", w: 1920, h: 1080 },
+      { archivo: "vuelvo.html",    nombre: "VUELVO ENSEGUIDA", w: 1920, h: 1080 },
+      { archivo: "final.html",     nombre: "GRACIAS POR VER",  w: 1920, h: 1080 },
+      { archivo: "camara.html",    nombre: "MARCO DE CÁMARA",  w: 640,  h: 420 },
+      { archivo: "barra.html",     nombre: "BARRA INFERIOR",   w: 1920, h: 72 },
+      { archivo: "contador.html",  nombre: "CONTADOR",         w: 460,  h: 150, interactivo: true }
+    ];
+
+    var rejilla = document.getElementById("rejilla");
+    var escenarios = [];
+
+    overlays.forEach(function (o) {
+      var t = document.createElement("div");
+      t.className = "tarjeta";
+      if (o.w === 1920 && o.h === 72) t.style.gridColumn = "1 / -1";
+      t.innerHTML =
+        '<div class="cab"><span>' + o.nombre + '</span>' +
+        '<small>' + o.w + ' × ' + o.h + ' · <a href="' + o.archivo + '" target="_blank">abrir</a></small></div>' +
+        '<div class="escenario' + (o.interactivo ? ' interactivo' : '') + '"></div>';
+      var esc = t.querySelector(".escenario");
+      var f = document.createElement("iframe");
+      f.src = o.archivo; f.width = o.w; f.height = o.h;
+      f.style.width = o.w + "px"; f.style.height = o.h + "px";
+      esc.appendChild(f);
+      rejilla.appendChild(t);
+      escenarios.push({ esc: esc, iframe: f, o: o });
+    });
+
+    // Escala cada overlay para que quepa en su tarjeta
+    function escalar() {
+      escenarios.forEach(function (e) {
+        var ancho = e.esc.clientWidth;
+        var maxEscala = e.o.w < 700 ? 1 : Infinity;      // los pequeños no se agrandan
+        var s = Math.min(ancho / e.o.w, maxEscala);
+        var alto = e.o.w < 700 ? Math.max(e.o.h * s + 40, 200) : e.o.h * s;
+        e.esc.style.height = alto + "px";
+        e.iframe.style.transform = "scale(" + s + ")";
+        e.iframe.style.left = ((ancho - e.o.w * s) / 2) + "px";
+        e.iframe.style.top = ((alto - e.o.h * s) / 2) + "px";
+      });
+    }
+    window.addEventListener("resize", escalar);
+    escalar();
+
+    // Tabla de teclas sacada de config.js
+    var tk = ZL.config.contador.teclas;
+    var filas = [
+      ["Sumar una baja", tk.sumarBaja], ["Restar una baja", tk.restarBaja],
+      ["Sumar una victoria", tk.sumarVictoria], ["Restar una victoria", tk.restarVictoria],
+      ["Reiniciar todo a cero", tk.reiniciar]
+    ];
+    var tabla = document.getElementById("teclas");
+    filas.forEach(function (f) {
+      var tr = document.createElement("tr");
+      tr.innerHTML = "<td></td><td><kbd></kbd></td>";
+      tr.children[0].textContent = f[0];
+      tr.querySelector("kbd").textContent = f[1].toUpperCase();
+      tabla.appendChild(tr);
+    });
+
+    // --- Tabla de juegos con los enlaces reales de esta carpeta ---
+    var cfgBarra = ZL.config.barra;
+    var juegos = cfgBarra.juegos || [];
+    // Dirección web de GitHub Pages (config.js > direccionWeb)
+    var web = ZL.config.direccionWeb || "";
+    if (web && web.slice(-1) !== "/") web += "/";
+    var base = web + "barra.html";
+
+    function copiar(texto, boton) {
+      function listo() {
+        boton.textContent = "¡COPIADO!";
+        setTimeout(function () { boton.textContent = "COPIAR"; }, 1500);
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(texto).then(listo, function () { copiaManual(texto); listo(); });
+      } else { copiaManual(texto); listo(); }
+    }
+    function copiaManual(texto) {
+      var t = document.createElement("textarea");
+      t.value = texto; document.body.appendChild(t); t.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(t);
+    }
+
+    var tablaJuegos = document.getElementById("tabla-juegos");
+    var opciones = juegos.map(function (j, i) { return { num: String(i + 1), nombre: j, enlace: base + "?juego=" + (i + 1) }; });
+    opciones.push({ num: "(sin número)", nombre: cfgBarra.juegoPorDefecto, enlace: base });
+    opciones.forEach(function (op) {
+      var tr = document.createElement("tr");
+      tr.innerHTML = '<td></td><td></td><td class="celda-enlace"><code></code><button class="copiar" type="button">COPIAR</button></td>';
+      tr.children[0].textContent = op.num;
+      tr.children[1].textContent = op.nombre;
+      tr.querySelector("code").textContent = op.enlace;
+      var b = tr.querySelector("button");
+      b.addEventListener("click", function () { copiar(op.enlace, b); });
+      tablaJuegos.appendChild(tr);
+    });
+
+    // --- Tabla de pantallas con su enlace web ---
+    var usos = {
+      "empezando.html": "Escena «Empezando», antes del directo",
+      "vuelvo.html": "Escena «Pausa»",
+      "final.html": "Escena «Final», al terminar",
+      "camara.html": "Escena de juego, en una esquina",
+      "contador.html": "Escena de juego, arriba en una esquina"
+    };
+    var tablaPantallas = document.getElementById("tabla-pantallas");
+    overlays.forEach(function (o) {
+      if (!usos[o.archivo]) return;            // la barra va en la sección 4
+      var enlace = web + o.archivo;
+      var tr = document.createElement("tr");
+      tr.innerHTML = '<td></td><td></td><td></td><td class="celda-enlace"><code></code><button class="copiar" type="button">COPIAR</button></td>';
+      tr.children[0].textContent = o.nombre;
+      tr.children[1].textContent = o.w + " × " + o.h;
+      tr.children[2].textContent = usos[o.archivo];
+      tr.querySelector("code").textContent = enlace;
+      var b = tr.querySelector("button");
+      b.addEventListener("click", function () { copiar(enlace, b); });
+      tablaPantallas.appendChild(tr);
+    });
+
+    // --- Selector de juego en la vista previa de la barra ---
+    var eb = escenarios.filter(function (e) { return e.o.archivo === "barra.html"; })[0];
+    if (eb) {
+      var sel = document.createElement("select");
+      sel.className = "selector-juego";
+      var o0 = document.createElement("option");
+      o0.value = ""; o0.textContent = "Sin número: " + cfgBarra.juegoPorDefecto;
+      sel.appendChild(o0);
+      juegos.forEach(function (j, i) {
+        var o = document.createElement("option");
+        o.value = i + 1; o.textContent = "?juego=" + (i + 1) + " · " + j;
+        sel.appendChild(o);
+      });
+      sel.addEventListener("change", function () {
+        eb.iframe.src = "barra.html" + (sel.value ? "?juego=" + sel.value : "");
+      });
+      eb.esc.parentNode.querySelector(".cab span").appendChild(sel);
+    }
+  });
+</script>
+</body>
+</html>

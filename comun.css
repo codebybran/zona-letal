@@ -1,0 +1,112 @@
+/* =====================================================================
+   ZONA LETAL · ESTILOS COMPARTIDOS
+   Colores, fuentes y piezas que usan todas las pantallas.
+   ===================================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Teko:wght@400;500;600;700&display=swap");
+
+:root {
+  --rojo: #e8202e;
+  --rojo-oscuro: #8f1119;
+  --carbon: #111214;
+  --carbon-2: #1a1c1f;
+  --carbon-3: #26292d;
+  --texto: #f2f2f2;
+  --gris: #9a9ea5;
+  --titulos: "Teko", "Arial Narrow", sans-serif;
+  --cuerpo: "Rajdhani", "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: transparent;      /* fondo transparente para OBS */
+  color: var(--texto);
+  font-family: var(--cuerpo);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Fondo oscuro opcional (config.js > fondoOscuro: true) */
+body.fondo-oscuro {
+  background:
+    radial-gradient(ellipse at center, rgba(232,32,46,.10) 0%, transparent 60%),
+    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px) 0 0 / 60px 60px,
+    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px) 0 0 / 60px 60px,
+    var(--carbon);
+}
+
+/* Logo de mira (lo dibuja comun.js) */
+.zl-logo svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* Esquinas tipo visor */
+.esquinas { position: relative; }
+.esquinas::before, .esquinas::after,
+.esquinas > .esq-b::before, .esquinas > .esq-b::after {
+  content: ""; position: absolute; width: 34px; height: 34px;
+  border: 4px solid var(--rojo); pointer-events: none;
+}
+.esquinas::before { top: -2px; left: -2px; border-right: 0; border-bottom: 0; }
+.esquinas::after  { top: -2px; right: -2px; border-left: 0; border-bottom: 0; }
+.esquinas > .esq-b::before { bottom: -2px; left: -2px; border-right: 0; border-top: 0; }
+.esquinas > .esq-b::after  { bottom: -2px; right: -2px; border-left: 0; border-top: 0; }
+
+/* Rayas de advertencia */
+.rayas {
+  background: repeating-linear-gradient(-45deg,
+    var(--rojo) 0 14px, transparent 14px 28px);
+}
+
+/* Punto rojo que parpadea */
+.punto-vivo {
+  display: inline-block; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--rojo); box-shadow: 0 0 12px var(--rojo);
+  animation: parpadeo 1.2s infinite;
+}
+@keyframes parpadeo { 50% { opacity: .25; } }
+
+/* Entrada suave */
+@keyframes entrar { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+.entrar { animation: entrar .8s ease-out both; }
+
+/* Línea de escaneo que cruza la pantalla */
+.escaneo {
+  position: absolute; left: 0; right: 0; height: 2px; top: 0;
+  background: linear-gradient(90deg, transparent, var(--rojo), transparent);
+  opacity: .5; animation: escanear 5s linear infinite; pointer-events: none;
+}
+@keyframes escanear { from { top: 0; } to { top: 100%; } }
+
+/* ---------- Pantallas grandes 1920x1080 ---------- */
+.pantalla {
+  width: 1920px; height: 1080px; position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center;
+}
+.pantalla .logo-grande { width: 210px; height: 210px; margin-bottom: 10px; }
+.pantalla .logo-grande svg { animation: girar 30s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+.pantalla .canal {
+  font-family: var(--titulos); font-size: 54px; letter-spacing: 18px;
+  color: var(--rojo); line-height: 1; margin-bottom: 4px; padding-left: 18px;
+  text-shadow: 0 2px 8px rgba(0,0,0,.8);
+}
+.pantalla .titulo {
+  font-family: var(--titulos); font-weight: 600; font-size: 190px; line-height: .85;
+  letter-spacing: 4px; text-shadow: 0 6px 24px rgba(0,0,0,.9);
+}
+.pantalla .titulo span { color: var(--rojo); }
+.pantalla .subtitulo {
+  font-size: 36px; font-weight: 600; color: #d7d9dc; margin-top: 18px;
+  text-shadow: 0 2px 10px rgba(0,0,0,.9);
+}
+.pantalla .franja {
+  position: absolute; left: 0; right: 0; bottom: 70px; height: 54px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 70px; background: rgba(17,18,20,.85);
+  border-top: 2px solid var(--rojo); border-bottom: 2px solid var(--rojo);
+  font-family: var(--titulos); font-size: 34px; letter-spacing: 6px;
+}
+.pantalla .franja .rojo { color: var(--rojo); }
+.pantalla .barra-sup {
+  position: absolute; top: 60px; left: 70px; right: 70px; height: 14px; opacity: .8;
+}

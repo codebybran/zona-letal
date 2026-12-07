@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Zona Letal · Vuelvo enseguida</title>
+<link rel="stylesheet" href="comun.css">
+<script src="config.js"></script>
+<script src="comun.js"></script>
+<style>
+  .estado {
+    margin-top: 40px; display: flex; align-items: center; gap: 22px;
+    padding: 16px 48px; background: rgba(17,18,20,.82); border: 2px solid var(--carbon-3);
+    font-family: var(--titulos); font-size: 48px; letter-spacing: 10px;
+  }
+  .cargando { display: flex; gap: 10px; }
+  .cargando i {
+    display: block; width: 16px; height: 44px; background: var(--rojo);
+    animation: bala 1.4s infinite ease-in-out;
+  }
+  .cargando i:nth-child(2) { animation-delay: .2s; }
+  .cargando i:nth-child(3) { animation-delay: .4s; }
+  .cargando i:nth-child(4) { animation-delay: .6s; }
+  .cargando i:nth-child(5) { animation-delay: .8s; }
+  @keyframes bala { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+  .ausente { font-family: var(--titulos); font-size: 30px; letter-spacing: 6px; color: var(--gris); margin-top: 14px; }
+</style>
+</head>
+<body class="usa-fondo">
+  <div class="pantalla">
+    <div class="barra-sup rayas"></div>
+    <div class="escaneo"></div>
+
+    <div class="zl-logo logo-grande entrar"></div>
+    <div class="canal entrar" data-texto="nombreCanal"></div>
+    <div class="titulo entrar" id="titulo"></div>
+    <div class="subtitulo entrar" data-texto="vuelvo.subtitulo"></div>
+
+    <div class="estado esquinas entrar"><span class="esq-b"></span>
+      <div class="cargando"><i></i><i></i><i></i><i></i><i></i></div>
+      <span data-texto="vuelvo.estado"></span>
+    </div>
+    <div class="ausente">TIEMPO FUERA: <span id="ausente">00:00</span></div>
+
+    <div class="franja">
+      <span><span class="punto-vivo"></span>&nbsp; EN ESPERA</span>
+      <span class="rojo" data-texto="lema"></span>
+    </div>
+  </div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var palabras = ZL.config.vuelvo.titulo.split(" ");
+    var ultima = palabras.pop();
+    document.getElementById("titulo").innerHTML = palabras.join(" ") + " <span>" + ultima + "</span>";
+
+    // Muestra cuánto tiempo lleva en pausa
+    var inicio = Date.now();
+    var el = document.getElementById("ausente");
+    function dos(n) { return (n < 10 ? "0" : "") + n; }
+    setInterval(function () {
+      var s = Math.floor((Date.now() - inicio) / 1000);
+      el.textContent = dos(Math.floor(s / 60)) + ":" + dos(s % 60);
+    }, 1000);
+  });
+</script>
+</body>
+</html>

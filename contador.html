@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Zona Letal · Contador</title>
+<link rel="stylesheet" href="comun.css">
+<script src="config.js"></script>
+<script src="comun.js"></script>
+<style>
+  .contador {
+    width: 460px; height: 150px; display: flex;
+    background: rgba(17,18,20,.94); border: 2px solid var(--carbon-3);
+    border-left: 6px solid var(--rojo); user-select: none;
+  }
+  .lado {
+    width: 110px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; background: var(--carbon); border-right: 2px solid var(--carbon-3);
+  }
+  .lado .zl-logo { width: 62px; height: 62px; }
+  .lado .lema { font-family: var(--titulos); font-size: 17px; letter-spacing: 1px; color: var(--gris); line-height: 1; text-align: center; text-transform: uppercase; padding: 0 6px; }
+
+  .dato {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; cursor: pointer;
+  }
+  .dato + .dato { border-left: 2px solid var(--carbon-3); }
+  .dato .num {
+    font-family: var(--titulos); font-weight: 500; font-size: 100px; line-height: .8;
+    font-variant-numeric: tabular-nums; padding-top: 12px;
+  }
+  .dato.bajas .num { color: var(--rojo); text-shadow: 0 0 20px rgba(232,32,46,.4); }
+  .dato .etq { font-family: var(--titulos); font-size: 28px; letter-spacing: 6px; color: var(--gris); }
+  .dato .icono { position: absolute; top: 8px; right: 10px; font-size: 16px; color: var(--carbon-3); }
+
+  .golpe { animation: golpe .35s ease-out; }
+  @keyframes golpe { 0% { transform: scale(1.35); color: #fff; } 100% { transform: scale(1); } }
+</style>
+</head>
+<body>
+  <div class="contador">
+    <div class="lado">
+      <div class="zl-logo"></div>
+      <div class="lema" data-texto="lema"></div>
+    </div>
+    <div class="dato bajas" id="caja-bajas" title="Clic: +1 · Clic derecho: -1">
+      <span class="icono">✚</span>
+      <div class="num" id="bajas">0</div>
+      <div class="etq" data-texto="contador.textoBajas"></div>
+    </div>
+    <div class="dato victorias" id="caja-victorias" title="Clic: +1 · Clic derecho: -1">
+      <span class="icono">★</span>
+      <div class="num" id="victorias">0</div>
+      <div class="etq" data-texto="contador.textoVictorias"></div>
+    </div>
+  </div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var teclas = ZL.config.contador.teclas;
+    var GUARDADO = "zonaLetalContador";
+
+    // Lee los números guardados (así no se pierden al cerrar OBS)
+    var datos = { bajas: 0, victorias: 0 };
+    try { datos = JSON.parse(localStorage.getItem(GUARDADO)) || datos; } catch (e) {}
+
+    function pintar(cual) {
+      ["bajas", "victorias"].forEach(function (k) {
+        document.getElementById(k).textContent = datos[k];
+      });
+      if (cual) {
+        var el = document.getElementById(cual);
+        el.classList.remove("golpe"); void el.offsetWidth; el.classList.add("golpe");
+      }
+    }
+
+    function cambiar(cual, cuanto) {
+      datos[cual] = Math.max(0, datos[cual] + cuanto);
+      try { localStorage.setItem(GUARDADO, JSON.stringify(datos)); } catch (e) {}
+      pintar(cual);
+    }
+
+    // Teclado
+    document.addEventListener("keydown", function (e) {
+      var k = e.key.toLowerCase();
+      if (k === teclas.sumarBaja) cambiar("bajas", 1);
+      else if (k === teclas.restarBaja) cambiar("bajas", -1);
+      else if (k === teclas.sumarVictoria) cambiar("victorias", 1);
+      else if (k === teclas.restarVictoria) cambiar("victorias", -1);
+      else if (k === teclas.reiniciar) {
+        datos = { bajas: 0, victorias: 0 };
+        try { localStorage.setItem(GUARDADO, JSON.stringify(datos)); } catch (e) {}
+        pintar("bajas"); pintar("victorias");
+      }
+    });
+
+    // Ratón: clic suma, clic derecho resta
+    [["caja-bajas", "bajas"], ["caja-victorias", "victorias"]].forEach(function (par) {
+      var caja = document.getElementById(par[0]);
+      caja.addEventListener("click", function () { cambiar(par[1], 1); });
+      caja.addEventListener("contextmenu", function (e) { e.preventDefault(); cambiar(par[1], -1); });
+    });
+
+    pintar();
+  });
+</script>
+</body>
+</html>
