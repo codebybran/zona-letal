@@ -55,15 +55,22 @@
     var ultima = palabras.pop();
     document.getElementById("titulo").innerHTML = palabras.join(" ") + " <span>" + ultima + "</span>";
 
+    // Próximos streams: lo guardado desde el panel de control, o config.js
     var cont = document.getElementById("dias");
-    cfg.horario.forEach(function (h) {
-      var d = document.createElement("div");
-      d.className = "dia";
-      d.innerHTML = '<div class="nombre"></div><div class="hora"></div>';
-      d.querySelector(".nombre").textContent = h.dia;
-      d.querySelector(".hora").textContent = h.hora;
-      cont.appendChild(d);
-    });
+    function pintarHorario(lista) {
+      cont.innerHTML = "";
+      lista.forEach(function (h) {
+        if (!h.dia.trim() && !h.hora.trim()) return;   // fila vacía: no se muestra
+        var d = document.createElement("div");
+        d.className = "dia";
+        d.innerHTML = '<div class="nombre"></div><div class="hora"></div>';
+        d.querySelector(".nombre").textContent = h.dia;
+        d.querySelector(".hora").textContent = h.hora;
+        cont.appendChild(d);
+      });
+    }
+    pintarHorario(ZL.horario.leer());
+    ZL.horario.escuchar(pintarHorario);   // cambia al instante, sin recargar
   });
 </script>
 </body>

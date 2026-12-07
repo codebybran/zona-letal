@@ -93,5 +93,66 @@
     }
   };
 
-  window.ZL = { config: C, leer: leer, logo: LOGO_SVG, juego: juego };
+  /* ---------------------------------------------------------------
+     PRÓXIMOS STREAMS (compartido por control.html y final.html)
+     Igual que el juego: se guarda en localStorage y se avisa con
+     BroadcastChannel + evento "storage". Si no hay nada guardado,
+     se usan los de config.js (final.horario).
+     --------------------------------------------------------------- */
+  var CLAVE_HORARIO = "zonaLetalHorario";
+  var canalHorario = null;
+  try { canalHorario = new BroadcastChannel("zona-letal-horario"); } catch (e) {}
+
+  function copiaHorario(lista) {
+    return (lista || []).map(function (h) {
+      return { dia: String((h && h.dia) || ""), hora: String((h && h.hora) || "") };
+    });
+  }
+  function horarioDeTexto(texto) {
+    try {
+      var d = JSON.parse(texto);
+      if (d && Array.isArray(d.lista)) return copiaHorario(d.lista);
+    } catch (e) {}
+    return null;
+  }
+
+  var horario = {
+    porDefecto: function () { return copiaHorario(C.final && C.final.horario); },
+    guardado: function () {
+      var t = null;
+      try { t = localStorage.getItem(CLAVE_HORARIO); } catch (e) {}
+      return t ? horarioDeTexto(t) : null;
+    },
+    leer: function () { return horario.guardado() || horario.porDefecto(); },
+    /* Guarda la lista [{dia, hora}, ...] y avisa a las otras páginas */
+    guardar: function (lista) {
+      lista = copiaHorario(lista);
+      // La hora va dentro para que el valor cambie siempre y "storage" llegue sí o sí
+      try { localStorage.setItem(CLAVE_HORARIO, JSON.stringify({ lista: lista, t: Date.now() })); } catch (e) {}
+      if (canalHorario) { try { canalHorario.postMessage({ lista: lista }); } catch (e) {} }
+      return lista;
+    },
+    /* Borra lo guardado: vuelven los de config.js */
+    restablecer: function () {
+      try { localStorage.removeItem(CLAVE_HORARIO); } catch (e) {}
+      if (canalHorario) { try { canalHorario.postMessage({ restablecer: true }); } catch (e) {} }
+      return horario.porDefecto();
+    },
+    /* Llama a fn(lista) cuando OTRA página cambia el horario */
+    escuchar: function (fn) {
+      if (canalHorario) {
+        canalHorario.addEventListener("message", function (e) {
+          if (!e.data) return;
+          if (e.data.restablecer) fn(horario.porDefecto());
+          else if (Array.isArray(e.data.lista)) fn(copiaHorario(e.data.lista));
+        });
+      }
+      window.addEventListener("storage", function (e) {
+        if (e.key !== CLAVE_HORARIO && e.key !== null) return;
+        fn((e.newValue && horarioDeTexto(e.newValue)) || horario.porDefecto());
+      });
+    }
+  };
+
+  window.ZL = { config: C, leer: leer, logo: LOGO_SVG, juego: juego, horario: horario };
 })();

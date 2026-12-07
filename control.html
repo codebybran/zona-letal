@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zona Letal · Control del juego</title>
+<title>Zona Letal · Panel de control</title>
 <link rel="stylesheet" href="comun.css">
 <script src="config.js"></script>
 <script src="comun.js"></script>
@@ -56,6 +56,41 @@
 
   .ayuda { padding: 4px 14px; font-size: 13px; color: var(--gris); line-height: 1.4; }
 
+  /* ---------- Próximos streams ---------- */
+  h2.seccion {
+    margin: 22px 14px 4px; padding: 6px 0 2px 10px; border-left: 4px solid var(--rojo);
+    font-family: var(--titulos); font-weight: 500; font-size: 26px; letter-spacing: 3px; line-height: 1;
+  }
+  .horario { display: flex; flex-direction: column; gap: 8px; padding: 8px 14px; }
+  .fila { display: flex; gap: 8px; align-items: center; }
+  .fila .num {
+    flex: none; width: 30px; height: 40px; display: grid; place-items: center; padding-top: 3px;
+    background: var(--carbon-3); font-family: var(--titulos); font-size: 22px;
+  }
+  .fila input {
+    min-width: 0; height: 40px; padding: 4px 10px 0; user-select: text;
+    background: var(--carbon-2); color: var(--texto); border: 2px solid var(--carbon-3); border-radius: 0;
+    font-family: var(--titulos); font-size: 24px; letter-spacing: 1px; outline: none;
+  }
+  .fila input.dia { flex: 3; text-transform: uppercase; }
+  .fila input.hora { flex: 2; }
+  .fila input:focus { border-color: var(--rojo); }
+  .fila input::placeholder { color: #4a4e54; }
+  .acciones { display: flex; gap: 8px; padding: 6px 14px 0; }
+  .acciones button {
+    flex: 1; height: 44px; cursor: pointer; border-radius: 0;
+    font-family: var(--titulos); font-size: 24px; letter-spacing: 2px; padding-top: 3px;
+    transition: transform .08s, box-shadow .15s;
+  }
+  .acciones button:active { transform: scale(.97); }
+  .acciones .guardar { background: var(--rojo); color: #fff; border: 2px solid var(--rojo); }
+  .acciones .guardar:hover { box-shadow: 0 0 16px rgba(232,32,46,.5); }
+  .acciones .restablecer { background: transparent; color: var(--texto); border: 2px dashed var(--carbon-3); }
+  .acciones .restablecer:hover { border-color: var(--rojo); }
+  .aviso-horario { min-height: 20px; padding: 6px 14px 0; font-size: 14px; font-weight: 700; color: var(--gris); }
+  .aviso-horario.ok { color: #fff; }
+  .aviso-horario.ok::before { content: "● "; color: var(--rojo); }
+
   /* Paneles estrechos (como el dock de OBS): más compacto */
   @media (max-width: 460px) {
     button.juego { font-size: 27px; gap: 12px; padding: 8px 12px; }
@@ -71,12 +106,21 @@
 <body>
   <header>
     <div class="zl-logo"></div>
-    <h1><span data-texto="nombreCanal"></span> · JUEGO</h1>
+    <h1><span data-texto="nombreCanal"></span> · CONTROL</h1>
   </header>
 
   <div class="estado">La barra muestra:<b id="estado"></b></div>
   <div class="botones" id="botones"></div>
   <p class="ayuda">Pulsa un botón y la barra cambia al instante. También puedes usar las teclas de los números con este panel seleccionado.</p>
+
+  <h2 class="seccion">PRÓXIMOS STREAMS</h2>
+  <div class="horario" id="horario"></div>
+  <div class="acciones">
+    <button type="button" class="guardar" id="guardar">GUARDAR</button>
+    <button type="button" class="restablecer" id="restablecer">RESTABLECER</button>
+  </div>
+  <div class="aviso-horario" id="aviso-horario"></div>
+  <p class="ayuda">Se guarda solo mientras escribes y la pantalla final cambia al instante. Una fila vacía no se muestra. «Restablecer» vuelve a los de config.js.</p>
 
 <script>
   document.addEventListener("DOMContentLoaded", function () {
@@ -107,8 +151,9 @@
       if (ZL.juego.elegir(n)) marcar(n);   // guarda y avisa a la barra
     }
 
-    // Teclas también aquí
+    // Teclas también aquí (pero no mientras se escribe en un campo)
     document.addEventListener("keydown", function (e) {
+      if (e.target && e.target.tagName === "INPUT") return;
       if (/^[0-9]$/.test(e.key)) elegir(parseInt(e.key, 10));
     });
 
@@ -116,6 +161,67 @@
     ZL.juego.escuchar(marcar);
 
     marcar(ZL.juego.leer());
+
+    /* ---------- Próximos streams ---------- */
+    var FILAS = 3;
+    var ejemplos = [["MARTES", "7:00 PM"], ["JUEVES", "7:00 PM"], ["SÁBADO", "4:00 PM"]];
+    var contH = document.getElementById("horario");
+    var aviso = document.getElementById("aviso-horario");
+    var filas = [];
+    var espera = null, avisoEspera = null;
+
+    for (var i = 0; i < FILAS; i++) {
+      var f = document.createElement("div");
+      f.className = "fila";
+      f.innerHTML = '<span class="num"></span><input class="dia" maxlength="14"><input class="hora" maxlength="10">';
+      f.querySelector(".num").textContent = i + 1;
+      var dia = f.querySelector(".dia"), hora = f.querySelector(".hora");
+      dia.placeholder = ejemplos[i][0];  hora.placeholder = ejemplos[i][1];
+      dia.setAttribute("aria-label", "Día del stream " + (i + 1));
+      hora.setAttribute("aria-label", "Hora del stream " + (i + 1));
+      [dia, hora].forEach(function (inp) {
+        inp.addEventListener("input", function () {   // guardar solo, poco después de escribir
+          clearTimeout(espera);
+          espera = setTimeout(guardar, 350);
+        });
+        inp.addEventListener("keydown", function (e) { if (e.key === "Enter") guardar(); });
+      });
+      contH.appendChild(f);
+      filas.push({ dia: dia, hora: hora });
+    }
+
+    function mostrar(lista, aunqueEscriba) {
+      filas.forEach(function (f, i) {
+        var h = lista[i] || { dia: "", hora: "" };
+        if (aunqueEscriba || document.activeElement !== f.dia) f.dia.value = h.dia;
+        if (aunqueEscriba || document.activeElement !== f.hora) f.hora.value = h.hora;
+      });
+    }
+    function avisar(texto) {
+      aviso.textContent = texto;
+      aviso.classList.add("ok");
+      clearTimeout(avisoEspera);
+      avisoEspera = setTimeout(function () { aviso.classList.remove("ok"); aviso.textContent = ""; }, 2500);
+    }
+    function guardar() {
+      clearTimeout(espera);
+      ZL.horario.guardar(filas.map(function (f) {
+        return { dia: f.dia.value.trim().toUpperCase(), hora: f.hora.value.trim() };
+      }));
+      avisar("Guardado: la pantalla final ya lo muestra");
+    }
+
+    document.getElementById("guardar").addEventListener("click", guardar);
+    document.getElementById("restablecer").addEventListener("click", function () {
+      clearTimeout(espera);
+      mostrar(ZL.horario.restablecer(), true);
+      avisar("Restablecido: valores de config.js");
+    });
+
+    // Si otro panel cambia el horario, se actualizan los campos
+    ZL.horario.escuchar(function (lista) { mostrar(lista, false); });
+
+    mostrar(ZL.horario.leer(), true);
   });
 </script>
 </body>
