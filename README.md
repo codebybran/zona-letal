@@ -13,7 +13,7 @@ Paquete de overlays para OBS (fuente «Navegador») en estilo militar/táctico, 
 | Empezando pronto | 1920 × 1080 | https://codebybran.github.io/zona-letal/empezando.html |
 | Vuelvo enseguida | 1920 × 1080 | https://codebybran.github.io/zona-letal/vuelvo.html |
 | Gracias por ver | 1920 × 1080 | https://codebybran.github.io/zona-letal/final.html |
-| Marco de cámara | 640 × 420 | https://codebybran.github.io/zona-letal/camara.html |
+| Marco de cámara | 520 × 293 | https://codebybran.github.io/zona-letal/camara.html |
 | Barra inferior | 1920 × 72 | https://codebybran.github.io/zona-letal/barra.html |
 | Contador | 460 × 150 | https://codebybran.github.io/zona-letal/contador.html |
 

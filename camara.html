@@ -7,58 +7,73 @@
 <script src="config.js"></script>
 <script src="comun.js"></script>
 <style>
-  .marco { width: 640px; height: 420px; position: relative; }
+  /* Marco de 520 x 293. La webcam va debajo, del mismo tamaño y en la misma posición. */
+  html, body { width: 520px; height: 293px; }
+  .marco { width: 520px; height: 293px; position: relative; }
 
-  /* Hueco transparente donde se ve la webcam (640x360) */
-  .ventana {
-    position: absolute; top: 0; left: 0; width: 640px; height: 360px;
-    border: 3px solid var(--carbon-3);
-    box-shadow: inset 0 0 0 1px rgba(232,32,46,.35);
+  /* ---------- Borde neón de 6 px con degradado que gira ----------
+     .anillo es un cuadro del tamaño del marco al que una máscara le quita
+     el centro: solo queda visible la franja de 6 px del borde. Dentro, un
+     degradado cónico grande gira lentamente. */
+  .anillo {
+    position: absolute; inset: 0; padding: 6px; overflow: hidden;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask-composite: exclude;
+    pointer-events: none;
   }
-  .ventana .mira {
-    position: absolute; top: 12px; right: 14px; width: 30px; height: 30px; opacity: .85;
+  .anillo::before {
+    content: ""; position: absolute; left: 50%; top: 50%;
+    width: 620px; height: 620px; margin: -310px 0 0 -310px;   /* más grande que la diagonal */
+    background: conic-gradient(#ff1f3d, #ff7a1a, #ff2fa8, #9b30ff, #ff1f3d);
+    animation: girar 10s linear infinite;
   }
-  .ventana .rec {
-    position: absolute; top: 14px; left: 18px; font-family: var(--titulos);
-    font-size: 24px; letter-spacing: 3px; display: flex; align-items: center; gap: 8px;
-    text-shadow: 0 1px 4px #000;
-  }
-  .ventana .rec .punto-vivo { width: 11px; height: 11px; }
+  @keyframes girar { to { transform: rotate(360deg); } }
 
-  /* Placa inferior */
+  /* Brillo neón: una copia del anillo, desenfocada y algo transparente. */
+  .brillo { position: absolute; inset: 0; filter: blur(7px); opacity: .75; pointer-events: none; }
+  .brillo .anillo { padding: 7px; }
+
+  /* ---------- REC (arriba a la izquierda, dentro del cuadro) ---------- */
+  .rec {
+    position: absolute; top: 14px; left: 16px; z-index: 2;
+    display: flex; align-items: center; gap: 6px; padding: 1px 8px 0;
+    font-family: var(--titulos); font-size: 17px; letter-spacing: 2px; line-height: 20px;
+    background: rgba(17,18,20,.55); border-radius: 3px; text-shadow: 0 1px 3px #000;
+  }
+  .rec .punto-vivo { width: 8px; height: 8px; }
+
+  /* ---------- Placa pequeña (abajo a la izquierda, dentro del cuadro) ---------- */
   .placa {
-    position: absolute; left: 0; bottom: 0; width: 640px; height: 60px;
-    background: var(--carbon); border-top: 4px solid var(--rojo);
+    position: absolute; left: 14px; bottom: 14px; z-index: 2; height: 26px;
     display: flex; align-items: center;
+    background: rgba(17,18,20,.85); border-radius: 3px; overflow: hidden;
+    box-shadow: 0 0 10px rgba(255,47,168,.35);
   }
-  .placa .logo { width: 60px; height: 56px; padding: 9px; background: var(--rojo-oscuro); }
+  .placa .logo { width: 26px; height: 26px; padding: 5px; background: var(--rojo-oscuro); }
   .placa .logo svg circle:first-child { stroke: #fff; }
   .placa .nombre {
-    font-family: var(--titulos); font-size: 40px; letter-spacing: 6px; line-height: 1;
-    padding: 6px 18px 0;
+    font-family: var(--titulos); font-size: 19px; letter-spacing: 2px; line-height: 1;
+    padding: 3px 10px 0;
   }
-  .placa .lema { font-size: 18px; font-weight: 600; color: var(--gris); letter-spacing: 1px; }
   .placa .vivo {
-    margin-left: auto; height: 100%; padding: 0 22px; display: flex; align-items: center; gap: 10px;
-    background: var(--rojo); font-family: var(--titulos); font-size: 30px; letter-spacing: 4px;
-    clip-path: polygon(18px 0, 100% 0, 100% 100%, 0 100%);
-    padding-left: 34px;
+    height: 100%; display: flex; align-items: center; gap: 5px; padding: 1px 9px 0 8px;
+    background: var(--rojo); font-family: var(--titulos); font-size: 15px; letter-spacing: 2px;
   }
-  .placa .vivo .punto-vivo { background: #fff; box-shadow: 0 0 10px #fff; }
+  .placa .vivo .punto-vivo { width: 6px; height: 6px; background: #fff; box-shadow: 0 0 6px #fff; }
 </style>
 </head>
 <body>
   <div class="marco">
-    <div class="ventana esquinas"><span class="esq-b"></span>
-      <div class="rec"><span class="punto-vivo"></span> REC</div>
-      <div class="zl-logo mira"></div>
-    </div>
+    <div class="brillo"><div class="anillo"></div></div>
+    <div class="anillo"></div>
+
+    <div class="rec"><span class="punto-vivo"></span> REC</div>
+
     <div class="placa">
       <div class="zl-logo logo"></div>
-      <div>
-        <div class="nombre" data-texto="camara.nombre"></div>
-      </div>
-      <div class="lema" data-texto="lema"></div>
+      <div class="nombre" data-texto="camara.nombre"></div>
       <div class="vivo"><span class="punto-vivo"></span><span data-texto="camara.etiqueta"></span></div>
     </div>
   </div>
