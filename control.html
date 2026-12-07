@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zona Letal · Control del juego</title>
+<link rel="stylesheet" href="comun.css">
+<script src="config.js"></script>
+<script src="comun.js"></script>
+<style>
+  html, body { background: var(--carbon); overflow-x: hidden; overflow-y: auto; min-height: 100%; }
+  body { padding: 0 0 16px; user-select: none; }
+
+  header {
+    display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+    background: #0b0c0d; border-bottom: 3px solid var(--rojo);
+  }
+  header .zl-logo { width: 34px; height: 34px; flex: none; }
+  header h1 { font-family: var(--titulos); font-weight: 500; font-size: 30px; letter-spacing: 3px; line-height: 1; padding-top: 4px; }
+  header h1 span { color: var(--rojo); }
+
+  .estado {
+    margin: 12px 14px 4px; padding: 8px 12px; background: var(--carbon-2);
+    border-left: 4px solid var(--rojo); font-size: 15px; font-weight: 600; color: var(--gris);
+  }
+  .estado b { display: block; color: var(--texto); font-family: var(--titulos); font-size: 26px; font-weight: 500; letter-spacing: 1px; line-height: 1.1; }
+
+  .botones { display: flex; flex-direction: column; gap: 10px; padding: 10px 14px; }
+  button.juego {
+    display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px;
+    padding: 8px 14px; text-align: left; cursor: pointer;
+    background: var(--carbon-2); color: var(--texto);
+    border: 2px solid var(--carbon-3); border-radius: 0;
+    font-family: var(--titulos); font-size: 30px; letter-spacing: 1px; line-height: 1;
+    transition: background .15s, border-color .15s, transform .08s;
+  }
+  button.juego:hover { border-color: var(--rojo); }
+  button.juego:active { transform: scale(.98); }
+  button.juego .tecla {
+    flex: none; width: 38px; height: 38px; display: grid; place-items: center;
+    background: var(--carbon-3); font-size: 26px; padding-top: 3px;
+  }
+  button.juego .nombre { padding-top: 4px; }
+  button.juego .marca { margin-left: auto; font-family: var(--cuerpo); font-size: 13px; font-weight: 700; letter-spacing: 2px; opacity: 0; }
+
+  /* Juego activo: resaltado en rojo */
+  button.juego.activo {
+    background: var(--rojo); border-color: var(--rojo); color: #fff;
+    box-shadow: 0 0 18px rgba(232,32,46,.45);
+  }
+  button.juego.activo .tecla { background: rgba(0,0,0,.25); }
+  button.juego.activo .marca { opacity: 1; }
+
+  button.juego.defecto { min-height: 52px; font-size: 24px; background: transparent; border-style: dashed; }
+  button.juego.defecto.activo { background: var(--rojo); border-style: solid; }
+
+  .ayuda { padding: 4px 14px; font-size: 13px; color: var(--gris); line-height: 1.4; }
+
+  /* Paneles estrechos (como el dock de OBS): más compacto */
+  @media (max-width: 460px) {
+    button.juego { font-size: 27px; gap: 12px; padding: 8px 12px; }
+    button.juego .marca { display: none; }
+  }
+  @media (max-width: 320px) {
+    header h1 { font-size: 24px; }
+    button.juego { font-size: 23px; min-height: 56px; }
+    button.juego .tecla { width: 32px; height: 32px; font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="zl-logo"></div>
+    <h1><span data-texto="nombreCanal"></span> · JUEGO</h1>
+  </header>
+
+  <div class="estado">La barra muestra:<b id="estado"></b></div>
+  <div class="botones" id="botones"></div>
+  <p class="ayuda">Pulsa un botón y la barra cambia al instante. También puedes usar las teclas de los números con este panel seleccionado.</p>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var cont = document.getElementById("botones");
+    var botones = [];
+
+    function crearBoton(n, texto, extra) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "juego" + (extra ? " " + extra : "");
+      b.innerHTML = '<span class="tecla"></span><span class="nombre"></span><span class="marca">EN BARRA</span>';
+      b.querySelector(".tecla").textContent = n;
+      b.querySelector(".nombre").textContent = texto;
+      b.addEventListener("click", function () { elegir(n); });
+      cont.appendChild(b);
+      botones.push({ n: n, el: b });
+    }
+
+    ZL.juego.lista().forEach(function (nombre, i) { crearBoton(i + 1, nombre); });
+    crearBoton(0, ZL.config.barra.juegoPorDefecto, "defecto");
+
+    function marcar(n) {
+      botones.forEach(function (b) { b.el.classList.toggle("activo", b.n === n); });
+      document.getElementById("estado").textContent = ZL.juego.nombre(n);
+    }
+
+    function elegir(n) {
+      if (ZL.juego.elegir(n)) marcar(n);   // guarda y avisa a la barra
+    }
+
+    // Teclas también aquí
+    document.addEventListener("keydown", function (e) {
+      if (/^[0-9]$/.test(e.key)) elegir(parseInt(e.key, 10));
+    });
+
+    // Si el juego cambia desde la barra (teclas) u otro panel, se actualiza el resaltado
+    ZL.juego.escuchar(marcar);
+
+    marcar(ZL.juego.leer());
+  });
+</script>
+</body>
+</html>

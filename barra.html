@@ -87,33 +87,30 @@
     //   3) Si no hay nada, el texto por defecto ("Shooters en vivo")
     // Teclas (en OBS: clic derecho en la fuente > Interactuar):
     //   1 a 9 → juego con ese número · 0 → texto por defecto
-    var GUARDADO_JUEGO = "zonaLetalJuego";
-    var lista = cfg.juegos || [];
+    // También cambia al instante cuando se pulsa un botón en control.html.
     var elJuego = document.getElementById("juego");
-
-    function esValido(n) { return n >= 1 && n <= lista.length; }
+    var actual = null;
 
     function mostrarJuego(n, animar) {
-      elJuego.textContent = (esValido(n) ? lista[n - 1] : cfg.juegoPorDefecto) || "";
+      if (n === actual) return;
+      actual = n;
+      elJuego.textContent = ZL.juego.nombre(n);
       if (animar) {
         elJuego.classList.remove("cambio"); void elJuego.offsetWidth; elJuego.classList.add("cambio");
       }
     }
 
-    function leerGuardado() {
-      try { return parseInt(localStorage.getItem(GUARDADO_JUEGO), 10); } catch (e) { return NaN; }
-    }
-
     var deEnlace = parseInt(new URLSearchParams(location.search).get("juego"), 10);
-    mostrarJuego(esValido(deEnlace) ? deEnlace : leerGuardado(), false);
+    mostrarJuego(deEnlace >= 1 && ZL.juego.valido(deEnlace) ? deEnlace : ZL.juego.leer(), false);
 
     document.addEventListener("keydown", function (e) {
       if (!/^[0-9]$/.test(e.key)) return;
       var n = parseInt(e.key, 10);
-      if (n !== 0 && !esValido(n)) return;          // ese número no está en la lista
-      try { localStorage.setItem(GUARDADO_JUEGO, String(n)); } catch (err) {}
-      mostrarJuego(n, true);
+      if (ZL.juego.elegir(n)) mostrarJuego(n, true);   // números fuera de la lista no hacen nada
     });
+
+    // Cambios hechos desde el panel de control (u otra barra abierta)
+    ZL.juego.escuchar(function (n) { mostrarJuego(n, true); });
 
     // --- Mensajes que pasan ---
     // Se ponen los mensajes dos veces seguidos para que el movimiento no tenga cortes.

@@ -170,7 +170,7 @@
       </ul>
 
       <h2 id="juego">4. LA BARRA Y EL JUEGO QUE APARECE</h2>
-      <p>La barra muestra el juego que tu hermano está jugando. Se puede cambiar de dos formas, <b>sin tocar código</b>: con el <b>teclado</b> (lo más cómodo) o con un <b>número en el enlace</b>.</p>
+      <p>La barra muestra el juego que tu hermano está jugando. Se puede cambiar de tres formas, <b>sin tocar código</b>: con el <b>panel de control</b> (lo más cómodo), con el <b>teclado</b> o con un <b>número en el enlace</b>.</p>
       <table id="tabla-juegos">
         <tr><th>TECLA / NÚMERO</th><th>JUEGO QUE APARECE</th><th>ENLACE PARA OBS</th></tr>
       </table>
@@ -183,7 +183,17 @@
         <li>Ancho <b>1920</b>, alto <b>72</b>. Pulsa <b>Aceptar</b> y arrastra la barra hasta abajo del todo.</li>
       </ol>
 
-      <h3>Cambiar de juego con el teclado (recomendado)</h3>
+      <h3>Cambiar de juego con el panel de control (recomendado)</h3>
+      <p>Es un panel con un botón grande por cada juego que se queda fijo dentro de OBS. Se pulsa un botón y la barra cambia al instante. El juego activo se ve en rojo.</p>
+      <ol>
+        <li>En OBS, en el menú de arriba, abre <b>Paneles</b> (en inglés <b>Docks</b>) → <b>Paneles de navegador personalizados…</b> (<b>Custom Browser Docks…</b>).</li>
+        <li>En <b>Nombre del panel</b> escribe <code>Juego</code>. En <b>URL</b> pega este enlace: <span class="celda-enlace" style="display:inline-flex"><code id="enlace-control"></code><button class="copiar" type="button" id="copiar-control">COPIAR</button></span></li>
+        <li>Pulsa <b>Aplicar</b> y <b>Cerrar</b>. Aparece un panel nuevo llamado «Juego»: arrástralo a un lado de OBS (por ejemplo, junto al Mezclador de audio).</li>
+        <li>Pulsa el botón del juego. La barra cambia y la elección queda guardada aunque cierres OBS.</li>
+      </ol>
+      <div class="aviso"><b>Prueba esto la primera vez:</b> pulsa un juego en el panel y mira si la barra cambia. Si no cambia, en tu versión de OBS el panel y la barra no comparten memoria. En ese caso usa el teclado (abajo), que siempre funciona. Para ver si es eso: después de pulsar el botón, clic derecho en la fuente Barra → <b>Actualizar</b>. Si tampoco cambia, es eso.</div>
+
+      <h3>Cambiar de juego con el teclado</h3>
       <ol>
         <li>En OBS, <b>clic derecho</b> en la fuente «Barra» → <b>Interactuar</b>. Se abre una ventanita con la barra.</li>
         <li>Con esa ventanita seleccionada, pulsa el <b>número del juego</b>: <kbd>1</kbd> Call of Duty: Mobile, <kbd>2</kbd> Warzone Mobile, <kbd>3</kbd> Free Fire, <kbd>4</kbd> Fortnite… y <kbd>0</kbd> para volver a «<span data-texto="barra.juegoPorDefecto"></span>».</li>
@@ -329,6 +339,12 @@
       b.addEventListener("click", function () { copiar(op.enlace, b); });
       tablaJuegos.appendChild(tr);
     });
+
+    // --- Enlace del panel de control ---
+    var enlaceControl = web + "control.html";
+    document.getElementById("enlace-control").textContent = enlaceControl;
+    var bc = document.getElementById("copiar-control");
+    bc.addEventListener("click", function () { copiar(enlaceControl, bc); });
 
     // --- Tabla de pantallas con su enlace web ---
     var usos = {
