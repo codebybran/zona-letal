@@ -8,17 +8,24 @@
 <script src="comun.js"></script>
 <style>
   .reloj {
-    margin-top: 34px; display: flex; flex-direction: column; align-items: center;
-    padding: 18px 70px 26px; background: rgba(17,18,20,.82);
+    margin-top: 20px; display: flex; flex-direction: column; align-items: center;
+    padding: 14px 70px 20px; background: rgba(17,18,20,.82);
     border: 2px solid var(--carbon-3);
   }
   .reloj .etiqueta { font-family: var(--titulos); font-size: 30px; letter-spacing: 10px; color: var(--gris); }
   .reloj .tiempo {
-    font-family: var(--titulos); font-weight: 500; font-size: 170px; line-height: .9;
+    font-family: var(--titulos); font-weight: 500; font-size: 150px; line-height: .9;
     color: var(--rojo); letter-spacing: 8px; text-shadow: 0 0 30px rgba(232,32,46,.45);
     font-variant-numeric: tabular-nums; min-width: 420px;
   }
-  .reloj .tiempo.fin { font-size: 90px; padding: 30px 0; color: var(--texto); }
+  .reloj .tiempo.fin { font-size: 120px; padding: 24px 0 10px; color: var(--texto); text-shadow: 0 0 30px rgba(232,32,46,.6); }
+  .reloj .tiempo.sin { font-size: 72px; padding: 30px 0 18px; color: var(--gris); text-shadow: none; letter-spacing: 6px; }
+  .reloj .cuando {
+    margin-top: 2px; font-family: var(--titulos); font-size: 32px; letter-spacing: 5px; line-height: 1;
+  }
+  .reloj .cuando:empty { display: none; }
+  .reloj .cuando span { color: var(--rojo); }
+  .progreso.oculto { visibility: hidden; }
   .progreso { width: 560px; height: 8px; background: var(--carbon-3); margin-top: 10px; }
   .progreso div { height: 100%; width: 100%; background: var(--rojo); transition: width 1s linear; }
 </style>
@@ -34,9 +41,10 @@
     <div class="subtitulo entrar" data-texto="empezando.subtitulo"></div>
 
     <div class="reloj esquinas entrar"><span class="esq-b"></span>
-      <div class="etiqueta">EL STREAM INICIA EN</div>
-      <div class="tiempo" id="tiempo">05:00</div>
-      <div class="progreso"><div id="barra"></div></div>
+      <div class="etiqueta" id="etiqueta">EL STREAM INICIA EN</div>
+      <div class="tiempo" id="tiempo">--:--</div>
+      <div class="cuando" id="cuando"></div>
+      <div class="progreso" id="progreso"><div id="barra"></div></div>
     </div>
 
     <div class="franja">
@@ -54,25 +62,65 @@
     var ultima = palabras.pop();
     document.getElementById("titulo").innerHTML = palabras.join(" ") + " <span>" + ultima + "</span>";
 
-    // Cuenta regresiva: empieza cada vez que se abre (o actualiza) la página
-    var total = Math.round(cfg.minutos * 60);
-    var fin = Date.now() + total * 1000;
+    /* Cuenta regresiva hasta el próximo stream programado (hora local del equipo).
+       Los streams salen del panel de control, o de config.js si no hay nada guardado. */
+    var lista = ZL.horario.leer();
+    var enVivoMs = (cfg.minutosEnVivo == null ? 30 : cfg.minutosEnVivo) * 60000;
+    var elEtiqueta = document.getElementById("etiqueta");
     var elTiempo = document.getElementById("tiempo");
+    var elCuando = document.getElementById("cuando");
+    var elProgreso = document.getElementById("progreso");
     var elBarra = document.getElementById("barra");
 
     function dosCifras(n) { return (n < 10 ? "0" : "") + n; }
+    function poner(el, texto) { if (el.textContent !== texto) el.textContent = texto; }
+    function estado(clase) {
+      elTiempo.classList.toggle("fin", clase === "fin");
+      elTiempo.classList.toggle("sin", clase === "sin");
+    }
 
     function actualizar() {
-      var quedan = Math.max(0, Math.ceil((fin - Date.now()) / 1000));
-      elTiempo.textContent = dosCifras(Math.floor(quedan / 60)) + ":" + dosCifras(quedan % 60);
-      elBarra.style.width = (quedan / total * 100) + "%";
-      if (quedan === 0) {
-        elTiempo.textContent = cfg.textoAlTerminar;
-        elTiempo.classList.add("fin");
-        clearInterval(intervalo);
+      var ahora = new Date();
+      // El más cercano que no haya empezado hace más de "minutosEnVivo"
+      var prox = ZL.horario.proximos(lista, new Date(ahora.getTime() - enVivoMs))[0];
+
+      if (!prox) {                                   // nada programado en el futuro
+        estado("sin");
+        poner(elEtiqueta, "PRÓXIMO STREAM");
+        poner(elTiempo, cfg.textoSinStream || "SIN STREAM PROGRAMADO");
+        poner(elCuando, "");
+        elProgreso.classList.add("oculto");
+        return;
       }
+
+      var f = ZL.horario.formato(prox.fecha);
+      elCuando.innerHTML = "";
+      elCuando.append(f.dia + " " + f.fecha + " ");
+      var h = document.createElement("span"); h.textContent = "· " + f.hora; elCuando.append(h);
+
+      var quedan = Math.ceil((prox.fecha.getTime() - ahora.getTime()) / 1000);
+      if (quedan <= 0) {                             // llegó la hora
+        estado("fin");
+        poner(elEtiqueta, "LA MISIÓN HA COMENZADO");
+        poner(elTiempo, cfg.textoAlTerminar || "¡EN VIVO!");
+        elProgreso.classList.add("oculto");
+        return;
+      }
+
+      estado("");
+      poner(elEtiqueta, "EL STREAM INICIA EN");
+      var hh = Math.floor(quedan / 3600), mm = Math.floor(quedan % 3600 / 60), ss = quedan % 60;
+      poner(elTiempo, quedan > 3600
+        ? dosCifras(hh) + ":" + dosCifras(mm) + ":" + dosCifras(ss)     // más de una hora
+        : dosCifras(mm) + ":" + dosCifras(ss));                         // menos de una hora (60:00 justo)
+      // La barra se vacía durante la última hora
+      elProgreso.classList.remove("oculto");
+      elBarra.style.width = (Math.min(quedan, 3600) / 3600 * 100) + "%";
     }
-    var intervalo = setInterval(actualizar, 250);
+
+    // Si se cambia el horario en el panel, la cuenta se ajusta al instante
+    ZL.horario.escuchar(function (nueva) { lista = nueva; actualizar(); });
+    setInterval(actualizar, 250);
     actualizar();
   });
 </script>

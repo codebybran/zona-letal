@@ -94,18 +94,38 @@
   };
 
   /* ---------------------------------------------------------------
-     PRÓXIMOS STREAMS (compartido por control.html y final.html)
-     Igual que el juego: se guarda en localStorage y se avisa con
-     BroadcastChannel + evento "storage". Si no hay nada guardado,
-     se usan los de config.js (final.horario).
+     PRÓXIMOS STREAMS (compartido por control.html, empezando.html
+     y final.html)
+     Cada stream es { fecha: "AAAA-MM-DD", hora: "HH:MM" } (24 h),
+     en la hora local del equipo. Igual que el juego: se guarda en
+     localStorage y se avisa con BroadcastChannel + evento "storage".
+     Si no hay nada guardado, se usan los de config.js (final.horario):
+     cada día de la semana se convierte en su próxima fecha real.
      --------------------------------------------------------------- */
-  var CLAVE_HORARIO = "zonaLetalHorario";
+  var CLAVE_HORARIO = "zonaLetalStreams";
   var canalHorario = null;
-  try { canalHorario = new BroadcastChannel("zona-letal-horario"); } catch (e) {}
+  try { canalHorario = new BroadcastChannel("zona-letal-streams"); } catch (e) {}
+
+  var DIAS = ["DOMINGO", "LUNES", "MARTES", "MIÉRCOLES", "JUEVES", "VIERNES", "SÁBADO"];
+  var MESES = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
+
+  function dos(n) { return (n < 10 ? "0" : "") + n; }
+  function sinTildes(t) { return String(t).toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+
+  /* "19:00", "7:00 PM", "7 pm" → "19:00" (o "" si no se entiende) */
+  function horaNormal(t) {
+    var m = String(t || "").trim().match(/^(\d{1,2})(?::(\d{2}))?\s*([AaPp]\.?\s*[Mm]\.?)?$/);
+    if (!m) return "";
+    var h = parseInt(m[1], 10), min = parseInt(m[2] || "0", 10);
+    if (m[3]) { var pm = /p/i.test(m[3]); if (h === 12) h = 0; if (pm) h += 12; }
+    if (h > 23 || min > 59) return "";
+    return dos(h) + ":" + dos(min);
+  }
+  function fechaATexto(d) { return d.getFullYear() + "-" + dos(d.getMonth() + 1) + "-" + dos(d.getDate()); }
 
   function copiaHorario(lista) {
-    return (lista || []).map(function (h) {
-      return { dia: String((h && h.dia) || ""), hora: String((h && h.hora) || "") };
+    return (lista || []).map(function (s) {
+      return { fecha: String((s && s.fecha) || ""), hora: String((s && s.hora) || "") };
     });
   }
   function horarioDeTexto(texto) {
@@ -117,14 +137,28 @@
   }
 
   var horario = {
-    porDefecto: function () { return copiaHorario(C.final && C.final.horario); },
+    /* Los de config.js, convertidos a fechas reales futuras */
+    porDefecto: function (ahora) {
+      ahora = ahora || new Date();
+      return ((C.final && C.final.horario) || []).map(function (h) {
+        var hora = horaNormal(h.hora);
+        if (h.fecha) return { fecha: String(h.fecha), hora: hora };   // fecha fija en config.js
+        var dia = DIAS.map(sinTildes).indexOf(sinTildes(h.dia || ""));
+        if (dia < 0 || !hora) return { fecha: "", hora: hora };
+        var d = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate(),
+                         +hora.slice(0, 2), +hora.slice(3));
+        d.setDate(d.getDate() + (dia - d.getDay() + 7) % 7);
+        if (d <= ahora) d.setDate(d.getDate() + 7);                  // hoy pero ya pasó: la otra semana
+        return { fecha: fechaATexto(d), hora: hora };
+      });
+    },
     guardado: function () {
       var t = null;
       try { t = localStorage.getItem(CLAVE_HORARIO); } catch (e) {}
       return t ? horarioDeTexto(t) : null;
     },
     leer: function () { return horario.guardado() || horario.porDefecto(); },
-    /* Guarda la lista [{dia, hora}, ...] y avisa a las otras páginas */
+    /* Guarda la lista [{fecha, hora}, ...] y avisa a las otras páginas */
     guardar: function (lista) {
       lista = copiaHorario(lista);
       // La hora va dentro para que el valor cambie siempre y "storage" llegue sí o sí
@@ -151,7 +185,33 @@
         if (e.key !== CLAVE_HORARIO && e.key !== null) return;
         fn((e.newValue && horarioDeTexto(e.newValue)) || horario.porDefecto());
       });
-    }
+    },
+
+    /* Fecha (Date local) de un stream, o null si está incompleto */
+    fechaDe: function (s) {
+      var f = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s && s.fecha || "");
+      var h = horaNormal(s && s.hora);
+      if (!f || !h) return null;
+      var d = new Date(+f[1], +f[2] - 1, +f[3], +h.slice(0, 2), +h.slice(3));
+      return isNaN(d) ? null : d;
+    },
+    /* Streams completos con fecha posterior a "desde" (Date), ordenados.
+       Devuelve [{ fecha: Date, stream }] */
+    proximos: function (lista, desde) {
+      var limite = (desde || new Date()).getTime();
+      return lista.map(function (s) { return { fecha: horario.fechaDe(s), stream: s }; })
+        .filter(function (x) { return x.fecha && x.fecha.getTime() > limite; })
+        .sort(function (a, b) { return a.fecha - b.fecha; });
+    },
+    /* Date → { dia: "MIÉRCOLES", fecha: "10 DIC", hora: "5:00 PM", texto: "MIÉRCOLES 10 DIC · 5:00 PM" } */
+    formato: function (d) {
+      var h = d.getHours(), m = d.getMinutes();
+      var hora = ((h % 12) || 12) + ":" + dos(m) + (h < 12 ? " AM" : " PM");
+      var r = { dia: DIAS[d.getDay()], fecha: d.getDate() + " " + MESES[d.getMonth()], hora: hora };
+      r.texto = r.dia + " " + r.fecha + " · " + r.hora;
+      return r;
+    },
+    horaNormal: horaNormal
   };
 
   window.ZL = { config: C, leer: leer, logo: LOGO_SVG, juego: juego, horario: horario };

@@ -17,7 +17,7 @@ Paquete de overlays para OBS (fuente «Navegador») en estilo militar/táctico, 
 | Barra inferior | 1920 × 72 | https://codebybran.github.io/zona-letal/barra.html |
 | Contador | 460 × 150 | https://codebybran.github.io/zona-letal/contador.html |
 
-**Panel de control** (para un Dock de navegador en OBS, ~400 px de ancho): https://codebybran.github.io/zona-letal/control.html. Un botón por juego (la barra cambia al instante) y la sección «Próximos streams» (3 filas de día y hora que la pantalla final muestra al instante; «Restablecer» vuelve a config.js). Todo con localStorage + BroadcastChannel + evento `storage`.
+**Panel de control** (para un Dock de navegador en OBS, ~400 px de ancho): https://codebybran.github.io/zona-letal/control.html. Un botón por juego (la barra cambia al instante) y la sección «Próximos streams» (3 filas con fecha y hora reales: empezando.html cuenta hasta el más cercano y final.html los lista ordenados, sin los pasados; «Restablecer» vuelve a config.js). Todo con localStorage + BroadcastChannel + evento `storage`.
 
 **Cambiar el juego con el teclado:** en OBS, clic derecho en la fuente → «Interactuar» y pulsa `1`–`9` para elegir el juego de la lista de `config.js` (`0` = «Shooters en vivo»). Se guarda aunque se cierre OBS. También se puede fijar con el enlace (`barra.html?juego=3`), que tiene prioridad sobre lo elegido con el teclado.
 

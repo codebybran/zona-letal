@@ -28,8 +28,11 @@ window.ZL_CONFIG = {
   empezando: {
     titulo: "EMPEZANDO PRONTO",
     subtitulo: "Carga tu equipo, soldado. La misión está por comenzar.",
-    minutos: 5,                       // duración de la cuenta regresiva
-    textoAlTerminar: "¡ENTRANDO EN COMBATE!"
+    /* La cuenta regresiva va hasta el próximo stream programado
+       (los del panel de control, o los de "horario" más abajo). */
+    textoAlTerminar: "¡EN VIVO!",
+    textoSinStream: "SIN STREAM PROGRAMADO",
+    minutosEnVivo: 30                 // tras la hora de inicio, sigue diciendo "¡EN VIVO!" estos minutos
   },
 
   /* ---------- VUELVO ENSEGUIDA ---------- */
@@ -44,6 +47,9 @@ window.ZL_CONFIG = {
     titulo: "GRACIAS POR VER",
     subtitulo: "Misión cumplida. Nos vemos en el próximo despliegue.",
     tituloHorario: "PRÓXIMO STREAM",
+    /* Horario por defecto (si no se programó nada en el panel de control).
+       Cada día se convierte en su próxima fecha real. También puedes poner
+       una fecha fija, así: { fecha: "2026-12-24", hora: "8:00 PM" } */
     horario: [
       { dia: "MARTES",  hora: "7:00 PM" },
       { dia: "JUEVES",  hora: "7:00 PM" },

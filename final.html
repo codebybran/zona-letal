@@ -18,11 +18,13 @@
   }
   .dias { display: flex; gap: 22px; justify-content: center; }
   .dia {
-    width: 230px; padding: 12px 0 8px; background: var(--carbon-2);
-    border-top: 4px solid var(--rojo);
+    padding: 14px 28px 8px; background: var(--carbon-2); border-top: 4px solid var(--rojo);
+    font-family: var(--titulos); font-size: 44px; letter-spacing: 3px; line-height: 1; white-space: nowrap;
   }
-  .dia .nombre { font-family: var(--titulos); font-size: 46px; letter-spacing: 4px; line-height: 1; }
-  .dia .hora { font-size: 30px; font-weight: 700; color: var(--gris); }
+  .dia .fecha { color: var(--gris); }
+  .dia .hora { color: var(--rojo); }
+  .dia.primero { background: #2a0d10; box-shadow: 0 0 22px rgba(232,32,46,.35); }
+  .dia.vacio { color: var(--gris); border-top-color: var(--carbon-3); letter-spacing: 6px; }
   .mensaje { margin-top: 26px; font-size: 32px; font-weight: 700; text-shadow: 0 2px 10px rgba(0,0,0,.9); }
 </style>
 </head>
@@ -57,20 +59,36 @@
 
     // Próximos streams: lo guardado desde el panel de control, o config.js
     var cont = document.getElementById("dias");
-    function pintarHorario(lista) {
+    // Solo los que aún no pasaron, ordenados por fecha: "MIÉRCOLES 10 DIC · 5:00 PM"
+    var lista = ZL.horario.leer();
+    var pintado = null;
+    function pintarHorario() {
+      var prox = ZL.horario.proximos(lista);
+      var clave = prox.map(function (x) { return x.fecha.getTime(); }).join(",");
+      if (clave === pintado) return;   // nada cambió
+      pintado = clave;
       cont.innerHTML = "";
-      lista.forEach(function (h) {
-        if (!h.dia.trim() && !h.hora.trim()) return;   // fila vacía: no se muestra
+      if (!prox.length) {
+        var v = document.createElement("div");
+        v.className = "dia vacio";
+        v.textContent = ZL.config.empezando.textoSinStream || "SIN STREAM PROGRAMADO";
+        cont.appendChild(v);
+        return;
+      }
+      prox.forEach(function (x, i) {
+        var f = ZL.horario.formato(x.fecha);
         var d = document.createElement("div");
-        d.className = "dia";
-        d.innerHTML = '<div class="nombre"></div><div class="hora"></div>';
-        d.querySelector(".nombre").textContent = h.dia;
-        d.querySelector(".hora").textContent = h.hora;
+        d.className = "dia" + (i === 0 ? " primero" : "");
+        d.innerHTML = '<span class="nombre"></span> <span class="fecha"></span> <span class="hora"></span>';
+        d.querySelector(".nombre").textContent = f.dia;
+        d.querySelector(".fecha").textContent = f.fecha;
+        d.querySelector(".hora").textContent = "· " + f.hora;
         cont.appendChild(d);
       });
     }
-    pintarHorario(ZL.horario.leer());
-    ZL.horario.escuchar(pintarHorario);   // cambia al instante, sin recargar
+    pintarHorario();
+    ZL.horario.escuchar(function (nueva) { lista = nueva; pintarHorario(); });   // al instante, sin recargar
+    setInterval(pintarHorario, 15000);   // quita los que van pasando
   });
 </script>
 </body>

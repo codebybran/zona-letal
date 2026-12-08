@@ -164,7 +164,7 @@
 
       <h3>Consejos para las pantallas grandes</h3>
       <ul>
-        <li>En <code>empezando.html</code>, marca en sus propiedades <b>«Actualizar el navegador cuando la escena se active»</b>. Así la cuenta regresiva de 5 minutos empieza de nuevo cada vez que cambias a esa escena.</li>
+        <li><code>empezando.html</code> cuenta hacia el <b>próximo stream programado</b> en el panel de control (con la hora de este computador). No hace falta actualizarla al cambiar de escena.</li>
         <li>Ya traen un fondo oscuro propio, así que funcionan solas, sin nada detrás. Si algún día quieres poner un video o imagen de fondo, en <code>config.js</code> cambia <code>fondoOscuro: true</code> por <code>fondoOscuro: false</code> y quedarán transparentes.</li>
         <li>En OBS, lo que está <b>más arriba</b> en la lista de Fuentes se ve <b>por delante</b>.</li>
       </ul>
@@ -194,7 +194,12 @@
       <div class="aviso"><b>Prueba esto la primera vez:</b> pulsa un juego en el panel y mira si la barra cambia. Si no cambia, en tu versión de OBS el panel y la barra no comparten memoria. En ese caso usa el teclado (abajo), que siempre funciona. Para ver si es eso: después de pulsar el botón, clic derecho en la fuente Barra → <b>Actualizar</b>. Si tampoco cambia, es eso.</div>
 
       <h3>Cambiar los próximos streams desde el panel</h3>
-      <p>Debajo de los juegos, el mismo panel tiene la sección <b>PRÓXIMOS STREAMS</b>: tres filas con el <b>día</b> y la <b>hora</b>. Se guarda solo al escribir (o con <b>GUARDAR</b>) y la pantalla «Gracias por ver» cambia al instante, sin recargar. Si dejas una fila vacía, no se muestra. <b>RESTABLECER</b> vuelve a los horarios de <code>config.js</code>.</p>
+      <p>Debajo de los juegos, el mismo panel tiene la sección <b>PRÓXIMOS STREAMS</b>: tres filas con <b>fecha</b> (día, mes y año) y <b>hora</b>. Debajo de cada fila se ve cómo saldrá, por ejemplo «MIÉRCOLES 10 DIC · 5:00 PM», o «YA PASÓ». Se guarda solo (o con <b>GUARDAR</b>) y las pantallas cambian al instante, sin recargar:</p>
+      <ul>
+        <li><b>Empezando pronto</b>: cuenta regresiva hasta el stream más cercano (horas:minutos:segundos, o minutos:segundos en la última hora). Al llegar a cero dice <b>¡EN VIVO!</b> durante 30 minutos. Si no hay ninguno en el futuro, dice <b>SIN STREAM PROGRAMADO</b>.</li>
+        <li><b>Gracias por ver</b>: los próximos streams ordenados por fecha; los que ya pasaron desaparecen solos.</li>
+      </ul>
+      <p>La <b>✕</b> vacía una fila. <b>RESTABLECER</b> vuelve a los horarios de <code>config.js</code> (cada día de la semana pasa a su próxima fecha).</p>
 
       <h3>Cambiar de juego con el teclado</h3>
       <ol>
